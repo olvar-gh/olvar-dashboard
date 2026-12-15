@@ -1,16 +1,16 @@
-import { StyleSheet, View } from 'react-native';
+import { useRouter } from 'expo-router';
+import { StyleSheet } from 'react-native';
 
+import { PlantAvatar } from '@/components/agent';
 import { PageScroll } from '@/components/shell';
-import OlvarMark from '@/components/shell/assets/OlvarMark';
-import { Button, ErrorState, Field, ListSection, NavBar, SkeletonCard } from '@/components/ui';
-import { colors } from '@/theme';
+import { Button, ErrorState, Field, ListSection, NavBar, SelectField, SkeletonCard } from '@/components/ui';
 
 import { usePlantForm } from '../hooks';
-import { addedDate, LOCATION_MAX, NICKNAME_MAX, speciesName } from '../model';
+import { addedDate, LOCATION_MAX, NICKNAME_MAX, plantKind, timeZoneLabel } from '../model';
 import { useBackIfFocused } from './useBackIfFocused';
 
-/** iPhone plant profile: grouped name and location rows, read-only species and added date, Save. */
 export function PlantProfileScreen() {
+  const router = useRouter();
   const back = useBackIfFocused();
   const f = usePlantForm();
   const p = f.plant.data;
@@ -28,12 +28,10 @@ export function PlantProfileScreen() {
         <ErrorState title="Plant profile" onRetry={() => void f.plant.refetch()} testID="plant-profile-error" />
       ) : (
         <>
-          <View style={styles.avatar}>
-            <OlvarMark width={44} height={55.5} />
-          </View>
+          <PlantAvatar size={96} style={styles.avatar} />
           <ListSection
             header="Plant"
-            footer={f.errors.nickname ?? f.errors.location ?? `Sparks uses this name when it talks to you. Up to ${NICKNAME_MAX} characters.`}
+            footer={f.errors.nickname ?? f.errors.location ?? `Your plant uses this name when it talks to you. Up to ${NICKNAME_MAX} characters.`}
           >
             <Field
               label="Name"
@@ -55,10 +53,18 @@ export function PlantProfileScreen() {
               separator
               testID="plant-location"
             />
+            <SelectField
+              label="Time Zone"
+              value={f.timeZone ? timeZoneLabel(f.timeZone) : undefined}
+              placeholder="Choose"
+              onPress={() => router.push('/settings/timezone')}
+              separator
+              testID="plant-timezone"
+            />
           </ListSection>
           <ListSection header="About" footer={f.saveError ?? undefined}>
-            <Field label="Species" value={speciesName(p.profile)} editable={false} />
-            <Field label="Added" value={addedDate(p.created_at, p.timezone)} editable={false} separator />
+            <Field label="Species" value={plantKind(p.profile)} editable={false} />
+            <Field label="With you since" value={addedDate(p.created_at, p.timezone)} editable={false} separator />
           </ListSection>
           <Button size="large" label="Save" onPress={() => void onSave()} disabled={!f.dirty} loading={f.saving} testID="plant-save" style={styles.save} />
         </>
@@ -69,15 +75,6 @@ export function PlantProfileScreen() {
 
 const styles = StyleSheet.create({
   page: { gap: 8 },
-  avatar: {
-    alignSelf: 'center',
-    width: 96,
-    height: 96,
-    borderRadius: 48,
-    backgroundColor: colors.brand.sageTint,
-    alignItems: 'center',
-    justifyContent: 'center',
-    marginVertical: 8,
-  },
+  avatar: { alignSelf: 'center', marginVertical: 8 },
   save: { marginTop: 16 },
 });

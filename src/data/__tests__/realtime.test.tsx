@@ -54,16 +54,17 @@ describe('Realtime handling', () => {
     const { result, handlers } = await renderWithData(useLive, { now: NOW });
     await settle(() => !!result.current.chat.messages);
     const before = result.current.chat.messages!.length;
-    const row = { ...result.current.chat.messages!.at(-1)!, id: 9999, content: 'Hi!', created_at: NOW.toISOString() };
+    const latest = result.current.chat.messages!.at(-1)!;
+    const row = { ...latest, id: latest.id + 1, content: 'Hi!', created_at: NOW.toISOString() };
     handlers[0].onChatMessage(row);
     handlers[0].onChatMessage(row);
     await settle(() => result.current.chat.messages!.length === before + 1);
-    expect(result.current.chat.messages!.at(-1)).toMatchObject({ id: 9999, content: 'Hi!' });
+    expect(result.current.chat.messages!.at(-1)).toMatchObject({ id: row.id, content: 'Hi!' });
   });
 });
 
 describe('chat history', () => {
-  it('pages 50 at a time, oldest first, keyset by (created_at, id)', async () => {
+  it('pages 50 at a time, oldest first, keyset by id', async () => {
     const { result, source } = await renderWithData(useChatHistory, { now: NOW });
     await settle(() => !!result.current.messages);
     expect(result.current.messages).toHaveLength(50);
@@ -88,12 +89,13 @@ describe('chat history', () => {
     });
     const loading = result.current.history.fetchNextPage();
     await settle(() => !!release);
-    const row = { ...result.current.history.messages!.at(-1)!, id: 9999, content: 'Live!', created_at: NOW.toISOString() };
+    const latest = result.current.history.messages!.at(-1)!;
+    const row = { ...latest, id: latest.id + 1, content: 'Live!', created_at: NOW.toISOString() };
     handlers[0].onChatMessage(row);
-    await settle(() => result.current.history.messages!.some((m) => m.id === 9999));
+    await settle(() => result.current.history.messages!.some((m) => m.id === row.id));
     release();
     await loading;
     await settle(() => result.current.history.messages!.length === source.world.chat.length + 1);
-    expect(result.current.history.messages!.at(-1)).toMatchObject({ id: 9999, content: 'Live!' });
+    expect(result.current.history.messages!.at(-1)).toMatchObject({ id: row.id, content: 'Live!' });
   });
 });

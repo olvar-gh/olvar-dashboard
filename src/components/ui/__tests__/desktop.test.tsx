@@ -11,7 +11,6 @@ import { NavBar } from '../NavBar.web';
 import { PageHeader } from '../PageHeader.web';
 import { Segmented } from '../Segmented.web';
 
-// jest-expo resolves the iOS files, so the desktop (web) variants are imported directly.
 const flat = (style: unknown) => Object.assign({}, ...[style].flat(Infinity).filter(Boolean));
 
 describe('desktop Button', () => {
@@ -64,6 +63,19 @@ describe('desktop Card, Field and ListRow', () => {
     expect(flat(screen.getByTestId('row').props.style).borderTopWidth).toBe(1);
     expect(screen.getByText('Live')).toBeTruthy();
   });
+
+  it('list row keeps title and subtitle on one line unless asked to wrap', async () => {
+    await render(
+      <>
+        <ListRow title="Morning, noon and evening" subtitle="About 07:30, 12:30 and 21:00" testID="clipped" />
+        <ListRow title="Three times a day, every day" subtitle="About 07:30, 12:30 and 21:00, plus changes" wrap testID="wrapped" />
+      </>,
+    );
+    expect(screen.getByText('Morning, noon and evening').props.numberOfLines).toBe(1);
+    expect(screen.getByText('About 07:30, 12:30 and 21:00').props.numberOfLines).toBe(1);
+    expect(screen.getByText('Three times a day, every day').props.numberOfLines).toBeUndefined();
+    expect(screen.getByText('About 07:30, 12:30 and 21:00, plus changes').props.numberOfLines).toBeUndefined();
+  });
 });
 
 describe('desktop Modal', () => {
@@ -71,13 +83,11 @@ describe('desktop Modal', () => {
     const onDismiss = jest.fn();
     await render(<Modal visible onDismiss={onDismiss} title="Dialog" testID="m" style={{ padding: 40 }} />);
     expect(flat(screen.getByTestId('m').props.style)).toMatchObject({ padding: 40, boxShadow: expect.any(String) });
-    // The backdrop is a plain View (not focusable) with a DOM click: only a click on the scrim closes.
     const backdrop = screen.getByTestId('m-backdrop');
     const on = (target: string) => ({ target, currentTarget: 'backdrop' });
     backdrop.props.onPointerDown(on('card'));
     backdrop.props.onClick(on('card'));
     expect(onDismiss).not.toHaveBeenCalled();
-    // A drag that starts in the dialog and ends on the scrim still clicks the backdrop.
     backdrop.props.onPointerDown(on('card'));
     backdrop.props.onClick(on('backdrop'));
     expect(onDismiss).not.toHaveBeenCalled();

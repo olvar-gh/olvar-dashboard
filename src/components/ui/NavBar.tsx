@@ -6,11 +6,6 @@ import type { NavBarProps } from './NavBar.types';
 
 export type { NavBarAction, NavBarProps } from './NavBar.types';
 
-/**
- * iPhone nav bar (Figma iPhone/Nav bar) as the native stack header: large title, and
- * Liquid Glass toolbar buttons with SF Symbols. Renders nothing in the page itself; the
- * screen's ScrollView needs contentInsetAdjustmentBehavior="automatic".
- */
 export function NavBar({ title, onBack, backLabel = 'Back', actions }: NavBarProps) {
   return (
     <>

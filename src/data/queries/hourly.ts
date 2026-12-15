@@ -6,12 +6,9 @@ import { useDevice } from './device';
 import { usePlant } from './plant';
 
 const HOUR_MS = 3_600_000;
-// Rollups run hourly at :05, so these change at most once an hour.
 const ROLLUP_STALE_MS = 5 * 60_000;
-/** Re-read a minute after the :05 rollup run, giving it time to finish. */
 const ROLLUP_MINUTE = 6;
 
-/** Delay until the next refresh after an hourly rollup run (UTC :06). */
 export function msUntilNextRollup(now: Date): number {
   const next = new Date(now);
   next.setUTCMinutes(ROLLUP_MINUTE, 0, 0);
@@ -21,7 +18,6 @@ export function msUntilNextRollup(now: Date): number {
 
 const rollupRefetch = () => msUntilNextRollup(new Date());
 
-/** Hourly rollups of the last `days` days (7 d / 30 d charts), oldest first. */
 export function useHourly(days: 7 | 30) {
   const source = useDataSource();
   const deviceId = useDevice().data?.id;
@@ -31,14 +27,13 @@ export function useHourly(days: 7 | 30) {
     staleTime: ROLLUP_STALE_MS,
     refetchInterval: rollupRefetch,
     queryFn: async () => {
-      const to = new Date();
+      const to = source.fixedNow ?? new Date();
       const from = new Date(Math.floor((to.getTime() - days * 24 * HOUR_MS) / HOUR_MS) * HOUR_MS);
       return { from, to, rows: await source.getHourly(deviceId!, from, to) };
     },
   });
 }
 
-/** Hourly rollups between two instants, e.g. a Timeline week. */
 export function useHourlyBetween(from: Date, to: Date) {
   const source = useDataSource();
   const deviceId = useDevice().data?.id;
@@ -51,7 +46,6 @@ export function useHourlyBetween(from: Date, to: Date) {
   });
 }
 
-/** Daily rollups (local dates in the plant time zone) for `fromDate..toDate`, oldest first. */
 export function useDaily(fromDate: string, toDate: string) {
   const source = useDataSource();
   const deviceId = useDevice().data?.id;

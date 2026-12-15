@@ -6,7 +6,6 @@ import type { CardProps } from './Card.types';
 
 export type { CardProps } from './Card.types';
 
-/** White surface, 20 px radius, subtle border (Figma Desktop/Card). */
 export function Card({ title, subtitle, actions, children, minHeight, style, testID }: CardProps) {
   const hasHeader = Boolean(title || subtitle || actions);
   return (

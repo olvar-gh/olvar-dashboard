@@ -7,21 +7,15 @@ import { IOS_GROUP_RADIUS } from './color';
 export type RangeCardProps = {
   caption: string;
   value: string;
-  /** Unit or status text after the value. */
   status?: string;
-  /** Unit appended to the spoken thresholds, e.g. "%" or " lux". */
   unit?: string;
-  /** Scale ends and their labels. */
   min: number;
   max: number;
   minLabel?: string;
   maxLabel?: string;
-  /** Ideal range from the effective thresholds; drawn, never judged. */
   low: number;
   high: number;
-  /** Current reading; null hides the marker (read failed). */
   current?: number | null;
-  /** Metric colour for the ideal range (Figma: Accents/Blue soil, Yellow light, Orange temperature, Teal humidity). */
   color: string;
   style?: StyleProp<ViewStyle>;
   testID?: string;
@@ -30,7 +24,6 @@ export type RangeCardProps = {
 const TRACK_H = 4.83;
 const HANDLE = 10.06;
 
-/** Current reading with its ideal-range slider (Figma iPhone/Range card). */
 export function RangeCard({ caption, value, status, unit = '', min, max, minLabel, maxLabel, low, high, current, color, style, testID }: RangeCardProps) {
   const at = (v: number) => clamp((v - min) / (max - min || 1)) * 100;
   const pct = (v: number) => `${at(v)}%` as const;
@@ -64,7 +57,6 @@ export function RangeCard({ caption, value, status, unit = '', min, max, minLabe
 
 const number = new Intl.NumberFormat('en-US', { maximumFractionDigits: 1 });
 
-/** Spoken description of the slider: the ideal thresholds and the current reading, never the axis ends. */
 export function rangeLabel({ low, high, current, unit = '' }: { low: number; high: number; current?: number | null; unit?: string }): string {
   const fmt = (v: number) => `${number.format(v)}${unit}`;
   const now = current == null ? 'no current reading' : `now ${fmt(current)}`;

@@ -10,7 +10,6 @@ export type SearchFieldProps = Omit<TextInputProps, 'style'> & {
   testID?: string;
 };
 
-/** Liquid Glass search capsule, 50 px high (Figma iPhone/Search field). */
 export function SearchField({ placeholder = 'Search', style, testID, ...input }: SearchFieldProps) {
   return (
     <GlassSurface interactive style={[styles.root, style]}>

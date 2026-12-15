@@ -1,5 +1,5 @@
 {
-  "$source": "Measured from the design file's Figma frames '/ Desktop 1920' (226:7520, 227:7830, 227:8461, 227:9552, 227:10075, 227:10136, 227:11051, 227:12148) and '/ Desktop 1512' (226:7892, 227:8145, 227:9006, 227:9813, 227:10095, 227:10593, 227:11599, 227:12271); md and compact tiers from docs/PLAN.md section 5.4",
+  "$source": "Measured from the design file's Figma frames '/ Desktop 1920' (226:7520, 227:7830, 227:8461, 227:9552, 227:10075, 227:10136, 227:11051, 227:12148) and '/ Desktop 1512' (226:7892, 227:8145, 227:9006, 227:9813, 227:10095, 227:10593, 227:11599, 227:12271); md and compact tiers from docs/PLAN.md section 5.4; 'agent' holds the Agent space 1.0.0 frames (page 255:10257) at iPhone 402, Desktop 1512 and Desktop 1920",
   "tiers": {
     "compact": { "minWidth": 0, "sidebarWidth": 0, "paddingX": 16, "paddingTop": 16, "contentMaxWidth": null },
     "md": { "minWidth": 768, "sidebarWidth": 72, "paddingX": 24, "paddingTop": 24, "contentMaxWidth": null },
@@ -30,6 +30,44 @@
       "settings": { "navWidth": 208, "columnGap": 24, "paneMaxWidth": null, "sectionGap": 20 },
       "calibrationModal": { "width": 560 },
       "signIn": { "brandPanelWidth": 672, "formWidth": 360 }
+    }
+  },
+  "agent": {
+    "iphone": {
+      "width": 402,
+      "pageMargin": 16,
+      "header": { "x": 16, "y": 62, "width": 370, "height": 50 },
+      "widgetRow": {
+        "y": 124,
+        "gap": 8,
+        "height": 46,
+        "pillWidths": { "mood": 129, "care": 148, "insight": 144 }
+      },
+      "conversation": { "top": 120, "padding": 16, "gap": 14 },
+      "composer": { "width": 370, "height": 56, "y": 780, "padding": 6 },
+      "fade": { "topMin": 120, "topMax": 178, "bottom": 106 },
+      "bubbleMaxWidth": 258,
+      "avatarSize": 28,
+      "avatarGap": 8
+    },
+    "lg": {
+      "width": 1512,
+      "header": { "x": 32, "y": 16, "width": 1448, "height": 50 },
+      "dividerY": 88,
+      "conversation": { "x": 182, "width": 752, "paddingX": 24, "paddingY": 16 },
+      "composer": { "x": 198, "y": 936, "width": 720, "height": 56 },
+      "rail": { "x": 1140, "y": 113, "width": 340, "gap": 8 },
+      "drawer": { "x": 692, "width": 820, "padding": 32, "gap": 24, "scrim": 0.24 },
+      "logCarePopover": { "width": 440, "height": 258, "radius": 20, "padding": 20, "gap": 14 },
+      "bubbleMaxWidth": 520,
+      "avatarSize": 32,
+      "avatarGap": 8,
+      "banner": { "top": 12, "right": 32, "width": 370 }
+    },
+    "xl": {
+      "width": 1920,
+      "conversation": { "x": 376, "width": 752 },
+      "rail": { "x": 1528, "y": 113, "width": 360, "gap": 8, "moodCardHeight": 78, "cardHeight": 131 }
     }
   }
 }

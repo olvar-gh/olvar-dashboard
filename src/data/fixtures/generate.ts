@@ -1,22 +1,18 @@
-// Deterministic fixture world for EXPO_PUBLIC_DATA_SOURCE=fixtures, visual tests and unit tests.
-// Outages are injected here and their offline periods are written next to them as data, in the
-// shape `device_offline_periods()` returns; nothing downstream detects gaps.
-
 import { addDays, localDate, startOfLocalDay } from '@/domain/time';
-import type { ChatMessageRow, Device, Gateway, PlantWithProfile, Reading, Thresholds } from '../types';
+import type { AgentMessage, Device, Gateway, PlantWithProfile, Reading, Thresholds } from '../types';
+import { conversation } from './conversation';
+import { fixtureClock, type FixtureScenario } from './scenario';
 
-export type FixtureScenario = 'normal' | 'offline' | 'uncalibrated' | 'null-reads';
+export type { FixtureScenario } from './scenario';
 
 export type FixtureOptions = {
   seed?: number;
   now?: Date;
-  /** Days of history (retention is 90). */
   days?: number;
   timeZone?: string;
   scenario?: FixtureScenario;
 };
 
-/** An injected outage, unclipped; `ended_at` is null while ongoing. */
 export type FixtureOutage = {
   label: 'restart' | 'four_min' | 'forty_min' | 'midnight' | 'ongoing';
   started_at: string;
@@ -27,19 +23,17 @@ export type FixtureOutage = {
 
 export type FixtureWorld = {
   now: Date;
+  fixedClock: boolean;
   timeZone: string;
   scenario: FixtureScenario;
   plant: PlantWithProfile;
   device: Device;
   gateway: Gateway;
-  /** Oldest first; `soil_pct` is derived from the device calibration when read. */
   readings: Omit<Reading, 'soil_pct'>[];
   outages: FixtureOutage[];
-  /** A 2-min gap (one missing reading): no offline period. */
   shortGapAt: string | null;
-  /** The injected daily temperature maximum at 23:50 local, two days ago. */
   lateMaxAt: string | null;
-  chat: ChatMessageRow[];
+  chat: AgentMessage[];
 };
 
 export const FIXTURE_OWNER_ID = '00000000-0000-4000-8000-0000000000a1';
@@ -49,7 +43,6 @@ export const FIXTURE_EMAIL = 'dev@olvar.local';
 export const FIXTURE_PASSWORD = 'olvar-dev-password';
 export const FIXTURE_DRY_RAW = 2900;
 export const FIXTURE_WET_RAW = 1300;
-/** The values in the Figma frames. */
 export const FIGMA_LATEST = { temperature_c: 23.4, humidity_pct: 58, lux: 1240, soil_pct: 42 };
 
 export const SPATHIPHYLLUM_THRESHOLDS: Thresholds = {
@@ -90,9 +83,12 @@ function soilRawFor(pct: number): number {
 export function generateFixtures(options: FixtureOptions = {}): FixtureWorld {
   const seed = options.seed ?? 42;
   const timeZone = options.timeZone ?? 'Asia/Seoul';
-  const scenario = options.scenario ?? 'normal';
-  const days = options.days ?? 90;
-  const now = new Date(Math.floor((options.now ?? new Date()).getTime() / MIN) * MIN);
+  const scenario = options.scenario ?? (options.now || options.days ? 'normal' : 'default');
+  const legacy = ['normal', 'uncalibrated', 'null-reads'].includes(scenario) ||
+    (scenario === 'offline' && options.days != null && options.days < 7);
+  const days = options.days ?? (legacy || options.now ? 90 : 7);
+  const clock = options.now ?? (legacy ? new Date() : fixtureClock(scenario, timeZone));
+  const now = new Date(Math.floor(clock.getTime() / MIN) * MIN);
   const rand = mulberry32(seed);
   const today = localDate(timeZone, now);
   const at = (daysAgo: number, hhmm: string) => {
@@ -100,11 +96,10 @@ export function generateFixtures(options: FixtureOptions = {}): FixtureWorld {
     return startOfLocalDay(timeZone, addDays(today, -daysAgo)).getTime() + (h * 60 + m) * MIN;
   };
 
-  const lastReading = scenario === 'offline' ? now.getTime() - 25 * MIN : now.getTime();
+  const ageMinutes = scenario === 'offline' ? 25 : legacy || options.now ? 0 : 2;
+  const lastReading = scenario === 'not_paired' ? -Infinity : now.getTime() - ageMinutes * MIN;
   const first = now.getTime() - days * DAY_MS;
 
-  // Each outage removes the readings strictly between `before` and `after`; the server reports
-  // it as (before + 60 s, after), so `started_at` below is `before + 60 s`.
   const planned: (Omit<FixtureOutage, 'started_at' | 'ended_at'> & { before: number; after: number | null })[] = [
     { label: 'restart', before: at(1, '13:59'), after: at(1, '14:04'), cause: 'device_restart', ongoing: false },
     { label: 'four_min', before: at(2, '09:29'), after: at(2, '09:34'), cause: 'no_data', ongoing: false },
@@ -181,6 +176,11 @@ export function generateFixtures(options: FixtureOptions = {}): FixtureWorld {
       lux: FIGMA_LATEST.lux,
       soil_raw: soilRawFor(FIGMA_LATEST.soil_pct),
     });
+    if (scenario === 'thirsty') latest.soil_raw = soilRawFor(28);
+    if (scenario === 'needs_light') latest.lux = 240;
+    if (scenario === 'too_cold') latest.temperature_c = 15;
+    if (scenario === 'too_warm') latest.temperature_c = 31;
+    if (scenario === 'uneasy') latest.humidity_pct = 32;
     if (scenario === 'null-reads') Object.assign(latest, { temperature_c: null, soil_raw: null });
   }
 
@@ -200,7 +200,9 @@ export function generateFixtures(options: FixtureOptions = {}): FixtureWorld {
     climate_sensor: 'sht31',
   };
 
+  const chat = legacy ? generateChat(at, now.getTime()) : conversation(FIXTURE_PLANT_ID, scenario, at);
   const plant: PlantWithProfile = {
+    chat_last_read_id: chat.at(scenario === 'unread' ? -3 : -1)?.id ?? null,
     id: FIXTURE_PLANT_ID,
     owner_id: FIXTURE_OWNER_ID,
     profile_id: 'spathiphyllum',
@@ -208,7 +210,7 @@ export function generateFixtures(options: FixtureOptions = {}): FixtureWorld {
     location: 'Living room window',
     timezone: timeZone,
     threshold_overrides: {},
-    created_at: new Date(first).toISOString(),
+    created_at: new Date(legacy ? first : now.getTime() - 90 * DAY_MS).toISOString(),
     profile: {
       id: 'spathiphyllum',
       common_name: 'Peace lily',
@@ -227,6 +229,7 @@ export function generateFixtures(options: FixtureOptions = {}): FixtureWorld {
 
   return {
     now,
+    fixedClock: !options.now && !legacy,
     timeZone,
     scenario,
     plant,
@@ -236,7 +239,7 @@ export function generateFixtures(options: FixtureOptions = {}): FixtureWorld {
     outages: outages.map(({ before: _b, after: _a, ...o }) => o),
     shortGapAt: shortGap >= first ? new Date(shortGap).toISOString() : null,
     lateMaxAt: lateMax >= first ? new Date(lateMax).toISOString() : null,
-    chat: generateChat(at, now.getTime()),
+    chat,
   };
 }
 
@@ -258,9 +261,9 @@ const ANSWERS = [
   'Lovely and bright, without any harsh sun on my leaves.',
 ];
 
-function generateChat(at: (daysAgo: number, hhmm: string) => number, now: number): ChatMessageRow[] {
-  const rows: ChatMessageRow[] = [];
-  let id = 1;
+function generateChat(at: (daysAgo: number, hhmm: string) => number, now: number): AgentMessage[] {
+  const rows: AgentMessage[] = [];
+  let id = Math.floor(at(5, '00:00') / 1000);
   const slots = ['08:12', '09:40', '11:05', '12:30', '14:20', '16:45'];
   for (let daysAgo = 5; daysAgo >= 0; daysAgo--) {
     for (let i = 0; i < slots.length; i++) {
@@ -280,11 +283,15 @@ function generateChat(at: (daysAgo: number, hhmm: string) => number, now: number
   return rows;
 }
 
-function chatRow(id: number, role: 'user' | 'plant', content: string, t: number, replyTo: number | null): ChatMessageRow {
+function chatRow(id: number, role: 'user' | 'plant', content: string, t: number, replyTo: number | null): AgentMessage {
   return {
     id,
     plant_id: FIXTURE_PLANT_ID,
     role,
+    trigger: role === 'plant' ? 'reply' : null,
+    kind: 'text',
+    payload: {},
+    dedupe_key: null,
     content,
     created_at: new Date(t).toISOString(),
     reply_to: replyTo,

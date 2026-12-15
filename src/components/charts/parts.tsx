@@ -4,12 +4,10 @@ import { colors, interFamily, type FontWeight } from '@/theme';
 
 import { clamp, formatTick, type Tick } from './scales';
 
-// Inter's ascender is 0.97 em; SVG text is placed by its baseline, Figma by the line box top.
 const ASCENT = 0.97;
 
 export type LabelProps = {
   x: number;
-  /** Top of the text line box, as Figma measures it. */
   top: number;
   children: string;
   size?: number;
@@ -44,7 +42,6 @@ export function Label({
   );
 }
 
-/** Rough Inter width, enough to keep axis labels from colliding. */
 export function textWidth(text: string, size = 10): number {
   return text.length * size * 0.56;
 }
@@ -57,7 +54,6 @@ export type YGridProps = {
   format?: (v: number) => string;
 };
 
-/** Horizontal gridlines with their values at the left edge. */
 export function YGrid({ ticks, y, left, right, format = formatTick }: YGridProps) {
   return (
     <G testID="y-grid">
@@ -79,7 +75,6 @@ export type XLabelsProps = {
   left: number;
   right: number;
   top: number;
-  /** Where the current instant falls; draws a bold "Now" there and drops ticks it would cover. */
   nowX?: number;
 };
 
@@ -129,7 +124,6 @@ export type TargetBandProps = {
   label?: string;
 };
 
-/** The target range, drawn from the effective threshold numbers; it never judges values. */
 export function TargetBand({ top, bottom, left, right, label }: TargetBandProps) {
   return (
     <G testID="target-band">

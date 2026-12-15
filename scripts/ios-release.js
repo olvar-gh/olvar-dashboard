@@ -1,14 +1,4 @@
 #!/usr/bin/env node
-// Builds the iOS app in Release on this Mac, with no cloud build service (docs/DEPLOY.md).
-// The JS bundle is embedded, so the app runs without Metro. The EXPO_PUBLIC_* values come
-// from the same files Expo reads when it bundles a Release build (process env, then
-// .env.production.local, .env.local, .env.production, .env) and are checked first.
-//
-//   node scripts/ios-release.js [--device <name|udid>]   build, install and launch on a connected iPhone
-//   node scripts/ios-release.js --archive                archive for TestFlight, open it in Xcode
-//
-// Options: --clean (regenerate ios/ from app.json), --allow-fixtures, --dry-run (check only).
-/* global __dirname */
 const { spawnSync } = require('node:child_process');
 const fs = require('node:fs');
 const os = require('node:os');
@@ -33,7 +23,6 @@ function parseArgs(argv) {
     else if (arg === '--dry-run') opts.dryRun = true;
     else if (arg === '--help' || arg === '-h') opts.help = true;
     else if (arg === '--device' || arg === '-d') {
-      // Without a value, the only connected iPhone is used.
       const next = argv[i + 1];
       opts.device = next && !next.startsWith('-') ? argv[++i] : true;
     } else if (arg.startsWith('--device=')) opts.device = arg.slice('--device='.length);
@@ -45,20 +34,12 @@ function parseArgs(argv) {
   return opts;
 }
 
-/**
- * The build env as the Release bundle step resolves it: the shell wins over the .env files.
- * @param {string} root
- * @param {Record<string, string | undefined>} [systemEnv]
- */
 function resolveBuildEnv(root, systemEnv = process.env) {
   const { parseProjectEnv } = require('@expo/env');
   const { env: fileEnv, files } = parseProjectEnv(root, { mode: 'production', systemEnv: { ...systemEnv } });
-  /** @type {Record<string, string>} */
   const env = {};
-  /** @type {Record<string, string>} */
   const sources = {};
   for (const key of [...ENV_KEYS, 'APPLE_TEAM_ID']) {
-    // Expo keeps an empty shell value over the files; APPLE_TEAM_ID is ours, and blank means unset.
     if (key === 'APPLE_TEAM_ID' && !systemEnv[key] && !fileEnv[key]) continue;
     if (systemEnv[key] !== undefined && (key !== 'APPLE_TEAM_ID' || systemEnv[key])) {
       env[key] = systemEnv[key];
@@ -90,7 +71,6 @@ function checkReleaseEnv(env, { allowFixtures }) {
   return problems;
 }
 
-/** Prints which value is baked in, without echoing the whole key. */
 function describeEnv({ env, sources }) {
   const show = (key, value) => {
     if (value === undefined || value === '') return `${key} = (not set)`;
@@ -106,23 +86,17 @@ function xcodeMajor(versionOutput) {
   return match ? Number(match[1]) : undefined;
 }
 
-/** The Xcode project name prebuild derives from app.json `name`. */
 function projectName(appJson) {
   return appJson.expo.name.replace(/[^A-Za-z0-9]/g, '');
 }
 
 function archivePath(name, now = new Date(), home = os.homedir()) {
-  // Xcode's Organizer lists every archive under this folder.
   const pad = (n) => String(n).padStart(2, '0');
   const day = `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}`;
   const time = `${pad(now.getHours())}.${pad(now.getMinutes())}.${pad(now.getSeconds())}`;
   return path.join(home, 'Library/Developer/Xcode/Archives', day, `${name} ${day} ${time}.xcarchive`);
 }
 
-/**
- * Physical iPhones from `xcrun devicectl list devices --json-output`. devicectl lists simulators
- * and every paired phone too; a phone it cannot reach right now is in state "unavailable".
- */
 function listIphones(devicectlJson) {
   return (devicectlJson?.result?.devices ?? [])
     .map((d) => {
@@ -141,7 +115,6 @@ function listIphones(devicectlJson) {
     .map(({ name, udid, connected }) => ({ name, udid, connected }));
 }
 
-/** The iPhone to install on, as a UDID, so `expo run:ios` can never fall back to a simulator. */
 function pickIphone(iphones, wanted) {
   const connected = iphones.filter((d) => d.connected);
   const list = (devices) => devices.map((d) => `\n  ${d.name}  ${d.udid}`).join('');
@@ -173,7 +146,6 @@ function connectedIphones() {
 }
 
 function releasePlan(opts, { name, teamId, archive, udid }) {
-  // Prebuild recreates ios/ unless told not to, which would drop the team chosen in Xcode.
   const steps = [{ cmd: 'npx', args: ['expo', 'prebuild', '--platform', 'ios', opts.clean ? '--clean' : '--no-clean'] }];
   if (opts.mode === 'device') {
     steps.push({ cmd: 'npx', args: ['expo', 'run:ios', '--configuration', 'Release', '--no-bundler', '--device', udid] });
@@ -243,7 +215,6 @@ function main(argv) {
   if (opts.dryRun) return 0;
 
   for (const step of steps) {
-    // The children read the .env files themselves; pass only the shell env, as Expo expects.
     const result = spawnSync(step.cmd, step.args, { cwd: ROOT, stdio: 'inherit' });
     if (result.status !== 0) {
       console.error(`✗ ${formatStep(step)} failed`);

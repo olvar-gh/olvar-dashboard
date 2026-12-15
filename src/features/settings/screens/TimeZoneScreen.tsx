@@ -10,7 +10,6 @@ import { isSaving, useSaving } from '../drafts';
 import { filterZones, saveErrorMessage, timeZoneLabel, timeZones } from '../model';
 import { useBackIfFocused } from './useBackIfFocused';
 
-/** iPhone time zone picker: native header search, a checkmark on the plant's zone, saved on tap. */
 export function TimeZoneScreen() {
   const router = useRouter();
   const back = useBackIfFocused();
@@ -47,7 +46,7 @@ export function TimeZoneScreen() {
       ) : plant.error || !plant.data ? (
         <ErrorState title="Time zone" onRetry={() => void plant.refetch()} testID="timezone-error" />
       ) : (
-        <ListSection footer="Day boundaries on the Timeline and daily summaries follow this zone.">
+        <ListSection footer="From today, quiet hours, check-in times and care days follow this zone. Past days stay as recorded.">
           {shown.map((z, i) => (
             <IosListRow
               key={z}

@@ -1,12 +1,11 @@
-// Groups the single per-plant conversation into local days ("Past conversations")
-// and orders plant replies under the question they answer (`reply_to`).
-
+import type { ChatMessageRow } from '@/data/types';
 import { formatLocalDate, formatTime, truncate } from './format';
 import { addDays, localDate, type LocalDate } from './time';
 
 export type ChatMessage = {
   id: number;
-  role: 'user' | 'plant';
+  role: string;
+  kind?: string;
   content: string;
   created_at: string;
   reply_to?: number | null;
@@ -16,11 +15,8 @@ export type ChatMessage = {
 
 export type ChatDay<M extends ChatMessage = ChatMessage> = {
   date: LocalDate;
-  /** "Today", "Yesterday", "Nov 14", or "Nov 14, 2025" in an earlier year. */
   label: string;
-  /** First user message of the day, for the day entry and Timeline. */
   firstUserMessage: M | null;
-  /** Preview of the first user message (or first message). */
   preview: string;
   messages: M[];
 };
@@ -31,7 +27,6 @@ function byTime(a: ChatMessage, b: ChatMessage): number {
   return new Date(a.created_at).getTime() - new Date(b.created_at).getTime() || a.id - b.id;
 }
 
-/** "Today" / "Yesterday" / "Nov 14" / "Nov 14, 2025" relative to `now` in the plant time zone. */
 export function dayLabel(date: LocalDate, timeZone: string, now: Date): string {
   const today = localDate(timeZone, now);
   if (date === today) return 'Today';
@@ -39,10 +34,6 @@ export function dayLabel(date: LocalDate, timeZone: string, now: Date): string {
   return formatLocalDate(date, date.slice(0, 4) !== today.slice(0, 4));
 }
 
-/**
- * Messages in display order: by time, except that each plant reply follows
- * the user message it answers, even when two chats overlap.
- */
 export function orderWithReplies<M extends ChatMessage>(messages: readonly M[]): M[] {
   const sorted = [...messages].sort(byTime);
   const present = new Set(sorted.map((m) => m.id));
@@ -62,28 +53,36 @@ export function orderWithReplies<M extends ChatMessage>(messages: readonly M[]):
   return out;
 }
 
-/** Group messages by local date in the plant time zone, oldest day first. */
 export function groupChatDays<M extends ChatMessage>(messages: readonly M[], timeZone: string, now: Date): ChatDay<M>[] {
   const days = new Map<LocalDate, M[]>();
-  for (const m of [...messages].sort(byTime)) {
+  const agent = messages.some((m) => m.kind != null);
+  for (const m of [...messages].sort(agent ? (a, b) => a.id - b.id : byTime)) {
     const date = localDate(timeZone, m.created_at);
     const list = days.get(date) ?? [];
     list.push(m);
     days.set(date, list);
   }
   return [...days.entries()].map(([date, list]) => {
-    const firstUserMessage = list.find((m) => m.role === 'user') ?? null;
+    const firstUserMessage = list.find((m) => m.role === 'user' && m.kind !== 'care_logged') ?? null;
     return {
       date,
       label: dayLabel(date, timeZone, now),
       firstUserMessage,
       preview: truncate((firstUserMessage ?? list[0]).content, PREVIEW_CHARS),
-      messages: orderWithReplies(list),
+      messages: agent ? list : orderWithReplies(list),
     };
   });
 }
 
-/** Footer under a plant reply: "Based on readings from HH:mm", or null without a reading time. */
 export function basedOnText(basedOnReadingAt: string | null | undefined, timeZone: string): string | null {
   return basedOnReadingAt ? `Based on readings from ${formatTime(basedOnReadingAt, timeZone)}` : null;
+}
+
+export function groupConversationDays<M extends ChatMessageRow>(messages: readonly M[], timeZone: string, now: Date) {
+  return groupChatDays(messages, timeZone, now).map((day) => {
+    const weekday = new Date(day.date + 'T00:00:00Z').toLocaleDateString('en-US', { weekday: 'short', timeZone: 'UTC' });
+    const prefix = day.label === 'Today' || day.label === 'Yesterday' ? day.label + ', ' : '';
+    const includeYear = day.date.slice(0, 4) !== localDate(timeZone, now).slice(0, 4);
+    return { ...day, label: prefix + weekday + ' ' + formatLocalDate(day.date, includeYear) };
+  });
 }

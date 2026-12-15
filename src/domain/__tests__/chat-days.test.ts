@@ -1,7 +1,7 @@
 import { basedOnText, dayLabel, groupChatDays, orderWithReplies, type ChatMessage } from '../chat-days';
 
 const TZ = 'Asia/Seoul';
-const NOW = new Date('2026-11-16T05:00:00Z'); // 14:00 on Nov 16 in Seoul
+const NOW = new Date('2026-11-16T05:00:00Z');
 
 let nextId = 1;
 const msg = (role: ChatMessage['role'], created_at: string, over: Partial<ChatMessage> = {}): ChatMessage => ({
@@ -47,9 +47,9 @@ describe('orderWithReplies', () => {
 describe('groupChatDays', () => {
   it('groups by local date, oldest first, with the first user message', () => {
     const msgs = [
-      msg('plant', '2026-11-15T14:59:00Z', { content: 'Good night!' }), // 23:59 Nov 15
-      msg('user', '2026-11-15T15:01:00Z', { content: 'Morning, Sparks!' }), // 00:01 Nov 16
-      msg('user', '2026-11-15T10:00:00Z', { content: 'How are you?' }), // 19:00 Nov 15
+      msg('plant', '2026-11-15T14:59:00Z', { content: 'Good night!' }),
+      msg('user', '2026-11-15T15:01:00Z', { content: 'Morning, Sparks!' }),
+      msg('user', '2026-11-15T10:00:00Z', { content: 'How are you?' }),
       msg('plant', '2026-11-16T02:00:00Z', { content: 'Hello again' }),
     ];
     const days = groupChatDays(msgs, TZ, NOW);

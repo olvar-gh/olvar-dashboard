@@ -1,6 +1,7 @@
-// https://docs.expo.dev/guides/using-eslint/
 const { defineConfig } = require('eslint/config');
 const expoConfig = require('eslint-config-expo/flat');
+
+const noComments = require('./eslint-rules/no-comments');
 
 const viewportHeight = 'Pages scroll as documents and keep their designed size (docs/PLAN.md §5.4): no viewport-height sizing.';
 
@@ -8,6 +9,16 @@ module.exports = defineConfig([
   expoConfig,
   {
     ignores: ['dist/*', '.expo/*', 'ios/*', 'web-build/*'],
+  },
+  {
+    files: ['**/*.{js,jsx,mjs,cjs,ts,tsx}'],
+    ignores: ['expo-env.d.ts'],
+    plugins: { local: { rules: { 'no-comments': noComments } } },
+    rules: { 'local/no-comments': 'error' },
+  },
+  {
+    files: ['scripts/**/*.js'],
+    languageOptions: { globals: { __dirname: 'readonly', Buffer: 'readonly' } },
   },
   {
     files: ['src/**/*.{ts,tsx}'],

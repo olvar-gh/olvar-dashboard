@@ -31,34 +31,25 @@ export type Threshold = { value: number; label?: string };
 
 export type LineAreaProps = {
   data: readonly SeriesPoint[];
-  /** The visible window; points outside it are dropped. */
   domain: readonly [Date | string | number, Date | string | number];
-  /** Plant IANA time zone for the axis labels. */
   timeZone: string;
   color: string;
-  /** Target range from the effective thresholds. */
   band?: Band | null;
   bandLabel?: string;
-  /** A dashed reference line, such as the soil water line. */
   threshold?: Threshold | null;
   curve?: Curve;
-  /** `full` is the Sensors detail chart; `mini` is the Home card sparkline. */
   variant?: 'full' | 'mini';
   height?: number;
   width?: number;
-  /** Label the right edge "Now" (live windows ending at the current time). */
   now?: boolean;
   yTicks?: number;
-  /** Bounds for the value axis, for example 0–100 for percentages. */
   floor?: number;
   ceil?: number;
-  /** Also break the line where readings are further apart than this. */
   maxGapMs?: number;
   accessibilityLabel?: string;
   testID?: string;
 };
 
-// Plot insets measured on the Sensors chart (Figma 227:7874, 724 × 216).
 const FULL = { left: 45, right: 6, top: 6, bottom: 23.5, labelGap: 8.4 };
 const MINI = { x: 4, top: 6, bottom: 6, labelHeight: 12 };
 

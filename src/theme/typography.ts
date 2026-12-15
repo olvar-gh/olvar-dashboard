@@ -3,7 +3,6 @@ import type { TextStyle } from 'react-native';
 import { frauncesFamily, interFamily } from './fonts';
 import { textStyles, type TextStyleName, type TextStyleToken } from './tokens';
 
-// Fraunces' optical-size axis spans 9–144; Figma sets it to the font size.
 const clampOpsz = (size: number) => Math.min(144, Math.max(9, size));
 
 export function toTextStyle(token: TextStyleToken): TextStyle {

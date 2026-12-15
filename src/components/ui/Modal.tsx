@@ -8,7 +8,6 @@ import type { ModalAction, ModalCardProps, ModalProps } from './Modal.types';
 export { MODAL_WIDTH } from './Modal.types';
 export type { ModalAction, ModalCardProps, ModalProps } from './Modal.types';
 
-/** Sheet header and body, shown inline (gallery) or inside the native page sheet. */
 export function ModalCard({ title, subtitle, children, cancel, confirm, style, testID }: ModalCardProps) {
   return (
     <View testID={testID} style={[styles.card, style]}>
@@ -21,7 +20,6 @@ export function ModalCard({ title, subtitle, children, cancel, confirm, style, t
   );
 }
 
-/** Native iOS page sheet with Cancel · title · Confirm; swiping it down calls onDismiss. */
 export function Modal({ visible, onDismiss, title, subtitle, children, cancel, confirm, style, testID }: ModalProps) {
   return (
     <RNModal visible={visible} animationType="slide" presentationStyle="pageSheet" allowSwipeDismissal onRequestClose={onDismiss}>

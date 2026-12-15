@@ -5,15 +5,14 @@ import { Alert, type AlertButton } from 'react-native';
 
 import { renderApp } from '@/components/shell/testing/render-app';
 import { DataError } from '@/data';
+import { climateLabels } from '@/domain/climate-sensor';
 
 import { isSaving } from '../drafts';
 
-// Each test renders the whole route tree; the first render of a file can take over a second.
 configure({ asyncUtilTimeout: 5000 });
 jest.setTimeout(20_000);
 
 
-/** Answers every native alert with its non-cancel button. */
 function acceptAlerts() {
   return jest.spyOn(Alert, 'alert').mockImplementation((_t, _m, buttons?: AlertButton[]) => {
     (buttons?.find((b) => b.style !== 'cancel') ?? buttons?.[0])?.onPress?.();
@@ -22,10 +21,6 @@ function acceptAlerts() {
 
 afterEach(() => jest.restoreAllMocks());
 
-/**
- * renderApp at `url`. expo-router keeps the URL a previous test navigated to (router.back() after
- * a save) as the next initial URL, so navigate there explicitly when it differs.
- */
 async function open(url: string, options?: Parameters<typeof renderApp>[1]) {
   const app = await renderApp(url, options);
   const [pathname, query] = url.split('?');
@@ -37,22 +32,30 @@ async function open(url: string, options?: Parameters<typeof renderApp>[1]) {
 }
 
 describe('Settings (iPhone)', () => {
-  it('lists the plant, preset ranges, devices and the account', async () => {
+  it('lists the account, plant, sensor, check-ins and notifications with their current values', async () => {
     await open('/settings');
-    expect(await screen.findByText('Sparks')).toBeTruthy();
-    expect(screen.getByText('Spathiphyllum · Living room window')).toBeTruthy();
-    expect(screen.getByText('35–85%')).toBeTruthy();
-    expect(screen.getByText('800–5,400 lux')).toBeTruthy();
-    expect(screen.getByText('18–29 °C')).toBeTruthy();
-    expect(await screen.findByText('Online')).toBeTruthy();
+    expect(await screen.findByText('Email, password and sign out')).toBeTruthy();
+    expect(await screen.findByText('Peace lily')).toBeTruthy();
+    expect(screen.getByText('Peace lily preset')).toBeTruthy();
     expect(await screen.findByText('Connected')).toBeTruthy();
-    expect(screen.getByText('dev@olvar.local')).toBeTruthy();
-    expect(screen.getByLabelText('Use preset').props.value).toBe(true);
+    expect(await screen.findByText('Morning and evening')).toBeTruthy();
+    expect(screen.getByText('22:00 to 07:00')).toBeTruthy();
+    expect(screen.getByText('Not set up')).toBeTruthy();
+    expect(screen.getByText('How Sparks talks')).toBeTruthy();
   });
 
-  it('signs out after the native confirmation', async () => {
-    const alert = acceptAlerts();
+  it('opens check-ins and notifications from the overview', async () => {
     const app = await open('/settings');
+    await fireEvent.press(await screen.findByTestId('settings-quiet-hours'));
+    await waitFor(() => expect(app.getPathname()).toBe('/settings/check-ins'));
+    await act(() => router.replace('/settings'));
+    await fireEvent.press(await screen.findByTestId('settings-notifications'));
+    await waitFor(() => expect(app.getPathname()).toBe('/settings/notifications'));
+  });
+
+  it('signs out from Account after the native confirmation', async () => {
+    const alert = acceptAlerts();
+    const app = await open('/settings/account');
     await fireEvent.press(await screen.findByTestId('sign-out'));
     expect(alert).toHaveBeenCalledWith('Sign out?', expect.any(String), expect.any(Array), expect.any(Object));
     await waitFor(() => expect(app.getPathname()).toBe('/sign-in'));
@@ -67,9 +70,9 @@ describe('Settings (iPhone)', () => {
     expect(screen.getByTestId('settings-devices-error')).toBeTruthy();
   });
 
-  it('explains a failed preset restoration from the Settings switch', async () => {
+  it('explains a failed preset restoration from the care targets switch', async () => {
     const alert = acceptAlerts();
-    const app = await open('/settings');
+    const app = await open('/settings/care-targets');
     await app.source.updatePlant('p', { threshold_overrides: { soil_pct: { ok_low: 30 } } });
     await app.queryClient.invalidateQueries({ queryKey: ['plant'] });
     await waitFor(() => expect(screen.getByLabelText('Use preset').props.value).toBe(false));
@@ -87,17 +90,17 @@ describe('Settings (iPhone)', () => {
 
   it('lists the hardware with real facts and opens calibration from the soil probe', async () => {
     const app = await open('/settings/devices');
-    expect(await screen.findByText('Raspberry Pi 3B · Wi-Fi · MQTT')).toBeTruthy();
-    expect(screen.getByText('olvar-a1b2c3 · every 60 s')).toBeTruthy();
+    expect(await screen.findByText('Raspberry Pi 3B, Wi-Fi and MQTT')).toBeTruthy();
+    expect(screen.getByText('olvar-a1b2c3, every 60 s')).toBeTruthy();
     expect(screen.getByText('SHT31 + GY-302')).toBeTruthy();
-    expect(screen.getByText('Temp, humidity, light · I²C')).toBeTruthy();
+    expect(screen.getByText(climateLabels('sht31').shortSubtitle)).toBeTruthy();
     expect(screen.getByText('Read OK')).toBeTruthy();
     await fireEvent.press(screen.getByTestId('device-soil'));
     await waitFor(() => expect(app.getPathname()).toBe('/calibrate'));
   });
 
   it.each([
-    ['dht11', 'DHT11 + GY-302', 'Temp, humidity, light · GPIO4, I²C'],
+    ['dht11', 'DHT11 + GY-302', climateLabels('dht11').shortSubtitle],
     [null, 'Climate + GY-302', 'Temp, humidity, light'],
   ] as const)('labels the climate sensor row for %s', async (climate_sensor, title, subtitle) => {
     const app = await open('/settings/devices');
@@ -119,7 +122,6 @@ describe('Settings (iPhone)', () => {
   });
 });
 
-/** Holds `updatePlant` until the returned release is called. */
 function holdUpdates(app: Awaited<ReturnType<typeof renderApp>>) {
   const real = app.source.updatePlant.bind(app.source);
   let release!: () => void;
@@ -183,7 +185,6 @@ describe('Care targets', () => {
     expect(page.props.keyboardShouldPersistTaps).toBe('handled');
     const fields = ['soil_pct', 'lux', 'temperature_c', 'humidity_pct'].flatMap((m) => [`target-${m}-low`, `target-${m}-high`]);
     for (const id of fields) {
-      // returnKeyType without an accessory ID makes iOS add its own Done toolbar to each decimal pad.
       expect(screen.getByTestId(id).props).toMatchObject({ returnKeyType: 'done', keyboardType: 'decimal-pad' });
       expect(screen.getByTestId(id).props.inputAccessoryViewID).toBeUndefined();
     }
@@ -231,7 +232,7 @@ describe('Care targets', () => {
 
   it('turning the preset back on clears the overrides after confirmation', async () => {
     acceptAlerts();
-    const app = await open('/settings');
+    const app = await open('/settings/care-targets');
     await app.source.updatePlant('p', { threshold_overrides: { soil_pct: { ok_low: 30 } } });
     await app.queryClient.invalidateQueries({ queryKey: ['plant'] });
     await waitFor(() => expect(screen.getByLabelText('Use preset').props.value).toBe(false));
@@ -246,7 +247,6 @@ describe('Account', () => {
     expect((await screen.findByTestId('account-email')).props.editable).toBe(false);
     await fireEvent.changeText(screen.getByTestId('account-name'), 'Mina Park');
     await fireEvent.press(screen.getByTestId('account-save'));
-    // A successful save leaves the screen.
     await waitFor(() => expect(app.getPathname()).not.toBe('/settings/account'));
     expect(await app.source.auth.getSession()).toMatchObject({ name: 'Mina Park' });
   });

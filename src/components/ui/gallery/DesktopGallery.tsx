@@ -20,13 +20,11 @@ const RANGES = [
 
 type Range = (typeof RANGES)[number]['value'];
 
-/** The Figma Desktop components, as the web variants render them. */
 export function DesktopGallery({ onOpenModal }: { onOpenModal: () => void }) {
   const bp = useBreakpoint();
   const [range, setRange] = useState<Range>('24h');
   const [name, setName] = useState('Sparks');
   const columns = bp.isDesktop ? styles.columns : styles.stack;
-  // flex: 1 means flexBasis 0, which collapses a card's height when the columns stack vertically.
   const column = bp.isDesktop ? styles.flex : undefined;
 
   return (
@@ -61,13 +59,13 @@ export function DesktopGallery({ onOpenModal }: { onOpenModal: () => void }) {
         </Card>
         <Card title="Devices" subtitle="Sensors stay paired to the gateway." style={column} testID="devices">
           <View>
-            <ListRow icon="wifi" title="olvar-gateway" subtitle="Raspberry Pi 3B · Wi-Fi · MQTT" status={{ label: 'Live', live: true }} />
-            <ListRow divider icon="cpu" title="olvar-node" subtitle="ESP32 · every minute" status={{ label: 'Offline', live: false }} />
+            <ListRow icon="wifi" title="olvar-gateway" subtitle="Raspberry Pi 3B, Wi-Fi, MQTT" status={{ label: 'Live', live: true }} />
+            <ListRow divider icon="cpu" title="olvar-node" subtitle="ESP32, every minute" status={{ label: 'Offline', live: false }} />
             <ListRow
               divider
               icon="droplet"
               title="Soil probe"
-              subtitle="Capacitive v1.2 · GPIO34"
+              subtitle="Capacitive v1.2, GPIO34"
               status={{ label: 'Live', live: true }}
               action={<Button label="Recalibrate" variant="secondary" onPress={onOpenModal} />}
             />

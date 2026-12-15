@@ -6,32 +6,37 @@ import { Icon, type IconName } from '@/components/icons';
 import { PageScroll, useAccountButton } from '@/components/shell';
 import { NavLink } from '@/components/shell/NavLink';
 import { PageHeader } from '@/components/ui';
+import { usePlant } from '@/data';
+import { BackToPlantButton } from '@/features/shell';
 import { colors, typography, useBreakpoint } from '@/theme';
 
 import { useDraftScope } from '../drafts';
+import { settingsSubtitle } from '../model';
 
-export type SettingsSection = 'plant' | 'care' | 'devices' | 'account';
+export type SettingsSection = 'plant' | 'care' | 'check-ins' | 'devices' | 'notifications' | 'account';
 
-const NAV: { key: SettingsSection; label: string; icon: IconName; href: Href }[] = [
+export const SETTINGS_NAV: readonly { key: SettingsSection; label: string; icon: IconName; href: Href }[] = [
   { key: 'plant', label: 'Plant profile', icon: 'leaf', href: '/settings' },
   { key: 'care', label: 'Care targets', icon: 'target', href: '/settings/care-targets' },
+  { key: 'check-ins', label: 'Check-ins', icon: 'chat', href: '/settings/check-ins' },
   { key: 'devices', label: 'Devices & calibration', icon: 'cpu', href: '/settings/devices' },
-  { key: 'account', label: 'Account', icon: 'user', href: '/settings/account' },
+  { key: 'notifications', label: 'Notifications', icon: 'bell', href: '/settings/notifications' },
+  { key: 'account', label: 'Account', icon: 'person', href: '/settings/account' },
 ];
 
-/** Desktop Settings page: page header, the Settings nav (208) and the pane, capped at 1040 on xl. */
 export function SettingsFrame({ active, children }: { active: SettingsSection; children: ReactNode }) {
   useDraftScope();
   const bp = useBreakpoint();
   const account = useAccountButton();
+  const plant = usePlant().data;
   const s = bp.screens.settings;
   const stacked = bp.tier === 'compact';
   return (
     <PageScroll testID={`settings-${active}`}>
-      <PageHeader title="Settings" subtitle="Plant profile, care targets, devices and account." {...account} />
+      <PageHeader title="Settings" subtitle={plant ? settingsSubtitle(plant) : undefined} actions={<BackToPlantButton />} {...account} />
       <View style={[styles.body, stacked ? styles.stacked : { gap: s.columnGap }]}>
         <View accessibilityRole="navigation" style={stacked ? styles.navRow : [styles.nav, { width: s.navWidth }]}>
-          {NAV.map((item) => {
+          {SETTINGS_NAV.map((item) => {
             const selected = item.key === active;
             return (
               <NavLink

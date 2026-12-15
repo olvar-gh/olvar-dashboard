@@ -6,7 +6,6 @@ import OlvarAvatar from './assets/OlvarAvatar';
 
 export type BrandHeaderProps = { title?: string; subtitle?: string };
 
-/** Olvar mark, title and tagline for the sign-in screen (Figma iPhone/Brand header). */
 export function BrandHeader({ title = 'Olvar', subtitle = 'Your plants, in their own words.' }: BrandHeaderProps) {
   return (
     <View style={styles.root}>

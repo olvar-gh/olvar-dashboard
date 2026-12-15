@@ -10,13 +10,11 @@ import { clamp, linear, localHourStart, nextLocalHourStart, normalizeSeries, tim
 const HOUR_MS = 3_600_000;
 
 export type HourBarsProps = {
-  /** One point per bucket, `t` = bucket start (for example `readings_hourly_v.bucket`). */
   data: readonly SeriesPoint[];
   domain: readonly [Date | string | number, Date | string | number];
   timeZone: string;
   color?: string;
   bucketMs?: number;
-  /** The current instant: its bucket is highlighted and later buckets are drawn as empty slots. */
   now?: Date | string | number;
   variant?: 'full' | 'mini';
   height?: number;
@@ -27,10 +25,6 @@ export type HourBarsProps = {
 
 export type Bucket = { start: number; end: number; v: number | null; current: boolean; future: boolean };
 
-/**
- * Buckets covering `domain`, each with its value (null when missing). Hour buckets follow the
- * plant-local clock when `timeZone` is given; other sizes are aligned to `bucketMs`.
- */
 export function toBuckets(
   data: readonly SeriesPoint[],
   domain: readonly [number, number],
@@ -40,7 +34,6 @@ export function toBuckets(
 ): Bucket[] {
   const local = timeZone && bucketMs === HOUR_MS ? timeZone : undefined;
   const align = (t: number) => (local ? localHourStart(t, local) : Math.floor(t / bucketMs) * bucketMs);
-  // Local hours can be 30 or 90 minutes long on a DST day in a :30 zone, so step by the clock.
   const next = (start: number) => (local ? nextLocalHourStart(start, local) : start + bucketMs);
   const byStart = new Map<number, number | null>();
   for (const p of normalizeSeries(data)) byStart.set(align(p.t), p.v);
@@ -59,7 +52,6 @@ export function toBuckets(
   return out;
 }
 
-/** A bar with rounded top corners (and bottom ones when `roundBottom`). */
 export function barPath(x: number, y: number, w: number, h: number, r: number, roundBottom = false): string {
   const rt = Math.max(0, Math.min(r, w / 2, roundBottom ? h / 2 : h));
   const rb = roundBottom ? rt : 0;
@@ -78,10 +70,6 @@ export function barPath(x: number, y: number, w: number, h: number, r: number, r
 
 type MiniLabel = { start: number; text: string; cx: number; current: boolean };
 
-/**
- * Labels for the mini bars: the current bucket first, then the window's first
- * and last, each dropped when it would touch one already placed.
- */
 export function miniLabels(buckets: readonly Bucket[], timeZone: string, slot: number, width: number): MiniLabel[] {
   const current = buckets.findIndex((b) => b.current);
   const order = [current, 0, buckets.length - 1].filter((i, k, all) => i >= 0 && all.indexOf(i) === k);
@@ -98,7 +86,6 @@ export function miniLabels(buckets: readonly Bucket[], timeZone: string, slot: n
 
 const MINI_LABEL_GAP = 6;
 
-// Sensors light chart (Figma 227:7928) and Home light card (226:7588).
 const FULL = { left: 45, right: 6, top: 6, bottom: 23.5, labelGap: 8.4, barRatio: 0.847, radius: 4, zeroHeight: 2 };
 const MINI = { plot: 64, labelGap: 2, barRatio: 0.615, radius: 6, stubWidth: 16, stubHeight: 6 };
 

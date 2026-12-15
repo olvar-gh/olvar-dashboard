@@ -9,11 +9,6 @@ import { usePlant } from './plant';
 
 const TICK_MS = 15_000;
 
-/**
- * `plant_status_v` for the plant, plus the status to show now. Refetching (signal, device
- * UPDATE, expiry deadline, 60 s interval, focus, reconnect) is driven by `<LiveUpdates>`;
- * between fetches `display` ages the cached row and turns Offline at the 180 s expiry.
- */
 export function usePlantStatus(): ReturnType<typeof useStatusQuery> & { display: DisplayStatus | null } {
   const query = useStatusQuery();
   const device = useDevice().data;

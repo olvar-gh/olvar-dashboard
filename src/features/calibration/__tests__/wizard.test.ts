@@ -17,7 +17,6 @@ import {
 const NOW = new Date('2026-11-17T03:00:00Z');
 const TZ = 'Asia/Seoul';
 
-/** Newest first, one per minute ending `endAgoS` before NOW. */
 function readings(raws: (number | null)[], { firstId = 100, endAgoS = 10 } = {}): RawReading[] {
   return raws
     .map((soil_raw, i) => ({
@@ -29,7 +28,6 @@ function readings(raws: (number | null)[], { firstId = 100, endAgoS = 10 } = {})
 }
 
 const HOUR_AGO = NOW.getTime() - 3_600_000;
-/** A baseline at reading `id`, an hour before NOW unless `at` is given. */
 const b = (id: number, at = HOUR_AGO) => ({ id, at });
 
 describe('wizardReducer', () => {
@@ -70,12 +68,10 @@ describe('deriveLive', () => {
     const rows = readings([2900, 2901, 2902]);
     const live = deriveLive(rows, b(101), NOW)!;
     expect(live).toMatchObject({ freshCount: 1, stability: 'waiting', capture: null, raw: 2902 });
-    expect(stabilityLabel(live, TZ)).toBe('Waiting for fresh readings · 1 of 3 · about 2 min');
+    expect(stabilityLabel(live, TZ)).toBe('Waiting for fresh readings, 1 of 3, about 2 min');
   });
 
   it('does not count buffered readings measured before the step began, even with newer ids', () => {
-    // Opened during an outage at NOW − 60 s; the gateway then flushes two readings measured
-    // before that (NOW − 130 s, NOW − 70 s), plus one current one (NOW − 10 s).
     const rows = readings([2900, 2900, 2900], { endAgoS: 10 });
     const stepStart = NOW.getTime() - 60_000;
     const live = deriveLive(rows, b(99, stepStart), NOW)!;
@@ -89,7 +85,7 @@ describe('deriveLive', () => {
   it('is stable when 3 fresh readings are within ±2 % and captures their median', () => {
     const live = deriveLive(readings([2900, 2950, 2920]), b(99), NOW)!;
     expect(live).toMatchObject({ freshCount: 3, stability: 'stable', capture: 2920 });
-    expect(stabilityLabel(live, TZ)).toBe('Stable · last 3 readings agree');
+    expect(stabilityLabel(live, TZ)).toBe('Stable, last 3 readings agree');
   });
 
   it('settles while fresh readings differ by more than 2 %', () => {
@@ -116,7 +112,7 @@ describe('deriveLive', () => {
 
   it('shows how old the latest reading is', () => {
     expect(ageLabel(deriveLive(readings([2900], { endAgoS: 42 }), b(99), NOW)!)).toBe(
-      'Updated 42 s ago · new reading every minute',
+      'Updated 42 s ago, new reading every minute',
     );
   });
 });
@@ -127,7 +123,7 @@ describe('calibrationSummary', () => {
     expect(calibrationSummary({ soil_dry_raw: 2900, soil_wet_raw: null, soil_calibrated_at: null }, TZ)).toBe('not calibrated yet');
     expect(
       calibrationSummary({ soil_dry_raw: 2910, soil_wet_raw: 1350, soil_calibrated_at: '2026-11-05T01:15:00Z' }, TZ),
-    ).toBe('last calibrated Nov 5 · dry 2,910 · wet 1,350');
+    ).toBe('last calibrated Nov 5, dry 2,910, wet 1,350');
   });
 });
 

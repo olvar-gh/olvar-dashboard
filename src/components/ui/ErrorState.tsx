@@ -14,7 +14,6 @@ export type ErrorStateProps = {
   testID?: string;
 };
 
-/** Card with a warn Notice and Retry (PLAN §5.5). */
 export function ErrorState({
   title,
   message = 'Couldn’t load this. Check your connection and try again.',

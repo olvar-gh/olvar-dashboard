@@ -13,7 +13,6 @@ export function validateSignIn(email: string, password: string): SignInErrors {
   return errors;
 }
 
-/** User-facing text for a failed sign-in; never echoes server internals. */
 export function signInErrorMessage(error: unknown): string {
   if (error instanceof DataError && error.code === 'invalid_credentials') return 'Email or password is incorrect.';
   if (error instanceof DataError && error.code === 'over_request_rate_limit') return 'Too many attempts. Wait a minute and try again.';
@@ -23,10 +22,6 @@ export function signInErrorMessage(error: unknown): string {
   return 'Sign in failed. Try again.';
 }
 
-/**
- * Email and password sign-in for the single owner (signups are disabled on the server). On success
- * the session query updates and the (auth) layout redirects into the app.
- */
 export function useSignInForm() {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');

@@ -1,7 +1,3 @@
-// In-memory DataSource over the generated fixture world. It stands in for the server, so it
-// applies the server's own rules where a view or function would (180 s offline, retroactive
-// soil %, period clipping); the injected outages themselves are data from the generator.
-
 import { localDate, localDayBounds } from '@/domain/time';
 import {
   FIXTURE_EMAIL,
@@ -11,9 +7,9 @@ import {
   type FixtureOptions,
   type FixtureWorld,
 } from '../fixtures/generate';
+import { fixtureAgent, type FixtureSettingsStore } from '../fixtures/agent';
 import { mergeThresholds } from '../thresholds';
 import type {
-  ChatMessageRow,
   DailyRow,
   HourlyRow,
   OfflinePeriodRow,
@@ -22,24 +18,19 @@ import type {
   ReadingColumn,
   Session,
 } from '../types';
-import { ChatError, DataError, type DataSource, type LiveHandlers } from './index';
+import { DataError, type DataSource, type LiveHandlers } from './index';
 
 export type FixtureSourceOptions = FixtureOptions & {
-  /** Start signed in (default true, so screens render without a sign-in step). */
   signedIn?: boolean;
-  /** Append a reading every 60 s and advance the gateway heartbeat (default false). */
   live?: boolean;
-  /** Delay before a canned chat reply. */
   chatDelayMs?: number;
+  settingsStore?: FixtureSettingsStore;
 };
 
 export type FixtureSource = DataSource & {
   readonly world: FixtureWorld;
-  /** Appends one reading (default: a minute after the latest) and signals subscribers. */
   addReading(patch?: Partial<Reading>): Reading;
-  /** Applies a device change and signals subscribers, like a Realtime UPDATE. */
   updateDevice(patch: Partial<FixtureWorld['device']>): void;
-  /** Simulates a Realtime reconnect. */
   reconnect(): void;
   stop(): void;
 };
@@ -95,14 +86,21 @@ function inRange(t: string, from: Date, to: Date, inclusiveEnd = false): boolean
   return ms >= from.getTime() && (inclusiveEnd ? ms <= to.getTime() : ms < to.getTime());
 }
 
+const serverMetricLabel = {
+  temperature: { low: 'A bit cold', high: 'A bit warm' },
+  humidity: { low: 'Air a bit dry', high: 'Too humid' },
+  light: { low: 'Needs more light', high: 'Too bright' },
+  soil: { low: 'Getting dry', high: 'Too wet' },
+} as const;
+
 export function createFixtureSource(options: FixtureSourceOptions = {}): FixtureSource {
   const world = generateFixtures(options);
-  const now = () => new Date();
+  const fixedNow = world.fixedClock ? world.now : undefined;
+  const now = () => fixedNow ?? new Date();
   let session: Session | null = options.signedIn === false ? null : { ...SESSION };
   const authListeners = new Set<(s: Session | null) => void>();
   const live = new Set<LiveHandlers>();
-  let nextChatId = Math.max(0, ...world.chat.map((m) => m.id)) + 1;
-  const timer = options.live ? setInterval(() => source.addReading(), MIN) : null;
+  const timer = options.live && !fixedNow ? setInterval(() => source.addReading(), MIN) : null;
 
   const setSession = (s: Session | null) => {
     session = s;
@@ -131,6 +129,8 @@ export function createFixtureSource(options: FixtureSourceOptions = {}): Fixture
 
   const source: FixtureSource = {
     kind: 'fixtures',
+    fixedNow,
+    ...fixtureAgent(world, now, requireSession, emit, options.chatDelayMs ?? 600, options.settingsStore),
     world,
 
     auth: {
@@ -185,13 +185,13 @@ export function createFixtureSource(options: FixtureSourceOptions = {}): Fixture
       const offline =
         last != null &&
         (world.device.status === 'offline' || t.getTime() - Date.parse(last.recorded_at) > OFFLINE_S * 1000);
-      const calibrated = world.device.soil_dry_raw != null && world.device.soil_wet_raw != null;
+      const calibrated = world.scenario !== 'not_paired' && world.device.soil_dry_raw != null && world.device.soil_wet_raw != null;
       const label = (v: number | null | undefined, ok = 'Just right') => (v == null ? 'No data' : ok);
       const overall = last == null ? 'no_data' : offline ? 'offline' : calibrated ? 'great' : 'okay';
       const row: PlantStatus = {
         plant_id: plantId,
-        device_id: world.device.id,
-        device_status: world.device.status,
+        device_id: world.scenario === 'not_paired' ? null : world.device.id,
+        device_status: world.scenario === 'not_paired' ? null : world.device.status,
         latest_reading_at: last?.recorded_at ?? null,
         computed_at: t.toISOString(),
         soil_calibrated: calibrated,
@@ -213,11 +213,22 @@ export function createFixtureSource(options: FixtureSourceOptions = {}): Fixture
         soil_status: last?.soil_pct == null ? 'unknown' : 'ok',
         soil_label: calibrated ? label(last?.soil_raw) : 'Not calibrated',
       };
+      const mood = await source.getMood(plantId);
+      if (mood.metric) {
+        row.overall = 'needs_attention';
+        row.overall_label = mood.headline;
+        row.summary = mood.detail;
+        row.issues = [mood.metric];
+        const level = mood.mood === 'too_warm' ? 'high' : 'low';
+        row[`${mood.metric}_status`] = level;
+        row[`${mood.metric}_label`] = serverMetricLabel[mood.metric][level];
+      }
       return row;
     },
 
     async getDevice() {
       requireSession();
+      if (world.scenario === 'not_paired') return null;
       return { ...world.device };
     },
 
@@ -232,6 +243,7 @@ export function createFixtureSource(options: FixtureSourceOptions = {}): Fixture
 
     async getGateway() {
       requireSession();
+      if (world.scenario === 'not_paired') return null;
       if (!options.live) return { ...world.gateway };
       const base = Date.parse(world.gateway.last_seen_at);
       const beats = Math.max(0, Math.floor((now().getTime() - base) / HEARTBEAT_MS));
@@ -326,52 +338,13 @@ export function createFixtureSource(options: FixtureSourceOptions = {}): Fixture
 
     async getChatPage(_plantId, limit, before) {
       requireSession();
-      const older = before
-        ? world.chat.filter(
-            (m) => m.created_at < before.created_at || (m.created_at === before.created_at && m.id < before.id),
-          )
-        : world.chat;
+      const older = before ? world.chat.filter((m) => m.id < before.id) : world.chat;
       return older.slice(-limit).reverse();
     },
 
     async getFirstUserMessage(_plantId, from, to) {
       requireSession();
-      return world.chat.find((m) => m.role === 'user' && inRange(m.created_at, from, to)) ?? null;
-    },
-
-    async sendChat(plantId, message) {
-      requireSession();
-      const text = message.trim();
-      if (text.length < 1 || text.length > 1000) throw new ChatError('invalid_message', 'invalid_message');
-      const asked: ChatMessageRow = {
-        id: nextChatId++,
-        plant_id: plantId,
-        role: 'user',
-        content: text,
-        created_at: now().toISOString(),
-        reply_to: null,
-        error: null,
-        based_on_reading_at: null,
-        model: null,
-        tokens_in: null,
-        tokens_out: null,
-      };
-      world.chat.push(asked);
-      emit((h) => h.onChatMessage(asked));
-      await new Promise((r) => setTimeout(r, options.chatDelayMs ?? 600));
-      const reply: ChatMessageRow = {
-        ...asked,
-        id: nextChatId++,
-        role: 'plant',
-        content: "Thanks for asking! I'm comfortable right now: the soil is moist and the light is gentle.",
-        created_at: now().toISOString(),
-        reply_to: asked.id,
-        based_on_reading_at: latest()?.recorded_at ?? null,
-        model: 'claude-haiku-5-5',
-      };
-      world.chat.push(reply);
-      emit((h) => h.onChatMessage(reply));
-      return reply;
+      return world.chat.find((m) => m.role === 'user' && m.kind === 'text' && inRange(m.created_at, from, to)) ?? null;
     },
 
     subscribe(_target, handlers) {

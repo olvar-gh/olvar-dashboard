@@ -11,7 +11,6 @@ export type SkeletonProps = {
   style?: StyleProp<ViewStyle>;
 };
 
-/** Static placeholder block; not animated, so visual snapshots stay stable. */
 export function Skeleton({ width = '100%', height = 14, radius: r = 6, style }: SkeletonProps) {
   return <View aria-hidden style={[styles.block, { width, height, borderRadius: r }, style]} />;
 }
@@ -23,7 +22,6 @@ export type SkeletonCardProps = {
   testID?: string;
 };
 
-/** Card-shaped loading state with a title bar and body lines. */
 export function SkeletonCard({ minHeight, lines = 3, style, testID }: SkeletonCardProps) {
   return (
     <View

@@ -3,11 +3,6 @@ import { defineConfig, devices } from '@playwright/test';
 const port = Number(process.env.WEB_PORT ?? 8099);
 const baseURL = process.env.PLAYWRIGHT_BASE_URL ?? `http://localhost:${port}`;
 
-/**
- * Web E2E on the fixtures build (no network, no keys). `fhd-1920` and `mbp-1512` are the Figma
- * frame sizes; the layout projects only check widths. Set PLAYWRIGHT_BASE_URL to reuse a running
- * `expo start --web` instead of exporting.
- */
 export default defineConfig({
   testDir: '.',
   outputDir: '../../test-results',

@@ -8,10 +8,6 @@ import { IOS_GROUP_RADIUS } from './color';
 
 export type { ButtonProps, ButtonSize, ButtonVariant } from './Button.types';
 
-/**
- * iPhone button (Figma iPhone/Button). `large` is the full-width form button: olive capsule,
- * red grouped row, or olive text. `small` is the compact capsule used inline.
- */
 export function Button({
   label,
   onPress,

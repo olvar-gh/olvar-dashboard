@@ -1,3 +1,4 @@
+import { Link } from 'expo-router';
 import { useContext, useState } from 'react';
 import { Platform, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaInsetsContext } from 'react-native-safe-area-context';
@@ -20,10 +21,9 @@ export default function GalleryScreen() {
   const [modalOpen, setModalOpen] = useState(false);
   const openModal = () => setModalOpen(true);
 
-  // Text measured before the custom fonts load keeps its fallback width on iOS, which truncates labels.
   if (!fontsLoaded && !fontError) return null;
 
-  const meta = `UI primitives and states · ${Platform.OS} · tier ${bp.tier} · ${bp.width}px`;
+  const meta = `UI primitives and states, ${Platform.OS}, tier ${bp.tier}, ${bp.width}px`;
   const dateNav = { label: 'Fri, Nov 6, 2026', prevLabel: 'Previous week', nextLabel: 'Next week', nextDisabled: true };
   const header = isWeb ? (
     <PageHeader title="Gallery" subtitle={meta} dateNav={dateNav} avatar="D" />
@@ -31,7 +31,7 @@ export default function GalleryScreen() {
     <>
       <PageHeader title="Gallery" dateNav={dateNav} avatar="D" />
       <Text style={styles.meta}>
-        <Text>Gallery</Text> · {meta} · {dateNav.label}
+        <Text>Gallery</Text>{`, ${meta}, ${dateNav.label}`}
       </Text>
     </>
   );
@@ -49,6 +49,9 @@ export default function GalleryScreen() {
     >
       <View testID="gallery" style={[styles.content, isWeb && bp.isDesktop && { maxWidth: bp.contentWidth }]}>
         {header}
+        <Link href="/agent-gallery" style={styles.link}>
+          Agent components and motion
+        </Link>
         {isWeb ? (
           <>
             <DesktopGallery onOpenModal={openModal} />
@@ -90,5 +93,6 @@ const styles = StyleSheet.create({
   contentIos: { paddingHorizontal: 16, paddingTop: 8, paddingBottom: 48 },
   content: { width: '100%', gap: 32 },
   meta: { ...typography.iosSubheadline, color: iosColors.labelSecondary, marginTop: -16 },
+  link: { ...typography.iosSubheadlineEmphasized, color: colors.brand.olive },
   phone: { width: '100%', maxWidth: 402, padding: 16, backgroundColor: iosGroupedBackground, borderRadius: 24 },
 });

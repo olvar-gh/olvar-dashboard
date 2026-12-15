@@ -1,5 +1,6 @@
 import { DataError, type Reading } from '@/data';
 import { SPATHIPHYLLUM_THRESHOLDS } from '@/data/fixtures/generate';
+import { climateLabels } from '@/domain/climate-sensor';
 
 import {
   buildOverrides,
@@ -288,14 +289,14 @@ describe('device rows', () => {
   it('describes the real hardware with live status', () => {
     const rows = deviceRows(base);
     expect(rows.map((r) => r.key)).toEqual(['gateway', 'node', 'soil', 'climate']);
-    expect(rows[0]).toMatchObject({ subtitle: 'Raspberry Pi 3B · Wi-Fi · MQTT · v0.1.0', status: { label: 'Online', live: true } });
+    expect(rows[0]).toMatchObject({ subtitle: 'Raspberry Pi 3B, Wi-Fi and MQTT, v0.1.0', status: { label: 'Online', live: true } });
     expect(rows[1].subtitle).toContain('every 60 s');
     expect(rows[1].status).toEqual({ label: 'Connected', live: true });
-    expect(rows[2]).toMatchObject({ subtitle: 'Capacitive · GPIO34 · dry 2,910 · wet 1,350', status: { label: 'Calibrated Nov 5' }, recalibrate: true });
+    expect(rows[2]).toMatchObject({ subtitle: 'Capacitive, GPIO34, dry 2,910, wet 1,350', status: { label: 'Calibrated Nov 5' }, recalibrate: true });
     expect(rows[3].status).toEqual({ label: 'Read OK', live: true });
-    expect(rows[2].short).toEqual({ title: 'Soil Moisture Sensor', subtitle: 'Capacitive · GPIO34', value: 'Nov 5' });
-    expect(rows[3]).toMatchObject({ title: 'SHT31 + GY-302', subtitle: 'Temperature, humidity and light · I²C 0x44, 0x23' });
-    expect(rows[3].short).toEqual({ title: 'SHT31 + GY-302', subtitle: 'Temp, humidity, light · I²C', value: 'Read OK' });
+    expect(rows[2].short).toEqual({ title: 'Soil Moisture Sensor', subtitle: 'Capacitive, GPIO34', value: 'Nov 5' });
+    expect(rows[3]).toMatchObject({ title: 'SHT31 + GY-302', subtitle: climateLabels('sht31').subtitle });
+    expect(rows[3].short).toEqual({ title: 'SHT31 + GY-302', subtitle: climateLabels('sht31').shortSubtitle, value: 'Read OK' });
   });
 
   it('names the climate sensor the firmware reports', () => {
@@ -303,8 +304,8 @@ describe('device rows', () => {
       deviceRows({ ...base, device: device && { ...device, climate_sensor } }).find((r) => r.key === 'climate')!;
     expect(climate('dht11')).toMatchObject({
       title: 'DHT11 + GY-302',
-      subtitle: 'Temperature, humidity and light · GPIO4, I²C 0x23',
-      short: { title: 'DHT11 + GY-302', subtitle: 'Temp, humidity, light · GPIO4, I²C' },
+      subtitle: climateLabels('dht11').subtitle,
+      short: { title: 'DHT11 + GY-302', subtitle: climateLabels('dht11').shortSubtitle },
     });
     for (const unknown of [null, undefined, 'bme280']) {
       expect(climate(unknown)).toMatchObject({
@@ -332,7 +333,7 @@ describe('device rows', () => {
       device: { ...base.device!, soil_dry_raw: null, soil_wet_raw: null, soil_calibrated_at: null },
       latest: { ...base.latest!, lux: null } as Reading,
     });
-    expect(rows[0].status).toEqual({ label: 'Offline · 15 min ago', live: false });
+    expect(rows[0].status).toEqual({ label: 'Offline, 15 min ago', live: false });
     expect(rows[1].status).toEqual({ label: 'Offline since 14:02', live: false });
     expect(rows[2].status).toEqual({ label: 'Not calibrated', live: false });
     expect(rows[3].status).toEqual({ label: 'Read failed 14:00', live: false });

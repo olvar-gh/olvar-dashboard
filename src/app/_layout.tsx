@@ -15,7 +15,6 @@ export default function RootLayout() {
     if (ready) void SplashScreen.hideAsync();
   }, [ready]);
 
-  // Text measured before the custom fonts load keeps its fallback width on iOS, which truncates labels.
   if (!ready) return null;
 
   return (

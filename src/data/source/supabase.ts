@@ -1,8 +1,9 @@
 import { FunctionsHttpError, type SupabaseClient, type User } from '@supabase/supabase-js';
 
+import { careEvent, careOverview, careResult, chatMessage, checkInMode, parseChatMessage, plantMood, reminder } from '../agent-schema';
 import type { Database } from '../database.types';
 import { fetchAll } from '../fetch-all';
-import type { ChatMessageRow, Device, OfflinePeriodRow, PlantWithProfile, Reading, Session, Thresholds } from '../types';
+import type { CareLogInput, Device, Insight, ReminderInput, OfflinePeriodRow, PlantWithProfile, Reading, Session, Thresholds } from '../types';
 import { ChatError, DataError, type ChatErrorKind, type DataSource, type LiveTable } from './index';
 
 type Client = SupabaseClient<Database>;
@@ -45,7 +46,6 @@ async function chatError(error: unknown): Promise<ChatError> {
     try {
       body = await res.json();
     } catch {
-      // A non-JSON error body (e.g. a gateway timeout page) keeps the HTTP status only.
     }
     const header = Number(res.headers.get('Retry-After'));
     const retryAfter = body.retry_after ?? (Number.isFinite(header) && header > 0 ? header : undefined);
@@ -54,9 +54,23 @@ async function chatError(error: unknown): Promise<ChatError> {
   return new ChatError('failed', error instanceof Error ? error.message : String(error));
 }
 
+async function careRequest(client: Client, plantId: string, input: CareLogInput | ReminderInput) {
+  const { data, error } = await client.functions.invoke('care-log', { body: { ...input, plant_id: plantId } });
+  if (error instanceof FunctionsHttpError) {
+    const response = error.context as Response;
+    const body = await response.json().catch(() => null);
+    const code = body?.error ?? String(response.status);
+    throw new DataError(code, response.status >= 500 ? 'server' : code);
+  }
+  if (error) throw new DataError(error.message, 'network');
+  return data;
+}
+
+function settings(row: Database['public']['Tables']['agent_settings']['Row']) {
+  return { ...row, check_in_mode: checkInMode.parse(row.check_in_mode) };
+}
+
 export function createSupabaseSource(client: Client): DataSource {
-  // Re-authenticating for a password change installs a fresh session, so it must never overlap a
-  // sign-out: one waits for the other, and a sign-out from elsewhere voids a late re-authentication.
   let authBusy: 'signOut' | 'changePassword' | null = null;
   const claimAuth = (op: 'signOut' | 'changePassword') => {
     if (authBusy) throw new DataError(authBusy === 'signOut' ? 'Signing out…' : 'Your password change is still in progress.', 'auth_busy');
@@ -86,7 +100,6 @@ export function createSupabaseSource(client: Client): DataSource {
         claimAuth('signOut');
         try {
           const { error } = await client.auth.signOut({ scope: 'local' });
-          // Offline, revoking the token fails after the local session is already gone: signed out here.
           if (error && (await client.auth.getSession()).data.session) throw new DataError(error.message, error.code);
         } finally {
           authBusy = null;
@@ -135,7 +148,6 @@ export function createSupabaseSource(client: Client): DataSource {
     async getEffectiveThresholds(plantId) {
       const { data, error } = await client.rpc('effective_thresholds', { p_plant_id: plantId });
       if (error) {
-        // 42501: execute not granted; the caller merges profile + overrides instead.
         if (error.code === '42501') return null;
         throw new DataError(error.message, error.code);
       }
@@ -194,7 +206,6 @@ export function createSupabaseSource(client: Client): DataSource {
     },
 
     async getHourly(deviceId, from, to) {
-      // 90 days of hours is 2,160 rows, past the row limit; rollups have no id, so key by bucket.
       const rows = await fetchAll(async (a, b) => {
         const res = await client
           .from('readings_hourly_v')
@@ -260,14 +271,79 @@ export function createSupabaseSource(client: Client): DataSource {
       return rows[0] ?? null;
     },
 
-    async getChatPage(plantId, limit, before) {
-      let q = client.from('chat_messages').select('*').eq('plant_id', plantId);
+    async getMood(plantId) {
+      return plantMood.parse(one(await client.from('plant_mood_v').select('*').eq('plant_id', plantId).single()));
+    },
+
+    async getCareOverview(plantId) {
+      return careOverview.parse(one(await client.rpc('care_overview', { p_plant_id: plantId })));
+    },
+
+    async listCareEvents(plantId, limit, before) {
+      let query = client.from('care_events').select('*').eq('plant_id', plantId);
       if (before) {
-        q = q.or(`created_at.lt.${before.created_at},and(created_at.eq.${before.created_at},id.lt.${before.id})`);
+        const { occurred_at: at, id } = before;
+        query = query.or(`occurred_at.lt.${at},and(occurred_at.eq.${at},id.lt.${id})`);
       }
-      return list(
-        await q.order('created_at', { ascending: false }).order('id', { ascending: false }).limit(limit),
-      );
+      const rows = list(await query.order('occurred_at', { ascending: false }).order('id', { ascending: false }).limit(limit));
+      return rows.map((row) => careEvent.parse(row));
+    },
+
+    async listReminders(plantId) {
+      const rows = list(await client.from('reminders').select('*').eq('plant_id', plantId)
+        .is('cancelled_at', null).is('sent_at', null).order('due_at'));
+      return rows.map((row) => reminder.parse(row));
+    },
+
+    async logCare(plantId, input) {
+      return careResult.parse(await careRequest(client, plantId, input));
+    },
+
+    async createReminder(plantId, input) {
+      const data = await careRequest(client, plantId, input);
+      return reminder.parse(data?.reminder);
+    },
+
+    async getAgentSettings(plantId) {
+      return settings(one(await client.from('agent_settings').select('*').eq('plant_id', plantId).single()));
+    },
+
+    async updateAgentSettings(plantId, patch) {
+      return settings(one(await client.from('agent_settings').update(patch).eq('plant_id', plantId).select('*').single()));
+    },
+
+    async listInsights(plantId) {
+      return list(await client.from('insights').select('*').eq('plant_id', plantId).order('period_start', { ascending: false }));
+    },
+
+    async markInsightRead(insightId) {
+      return one(await client.rpc('mark_insight_read', { p_insight_id: insightId }));
+    },
+
+    async getChatUnread(plantId) {
+      const row = one<Database['public']['Views']['chat_unread_v']['Row']>(await client.from('chat_unread_v').select('*').eq('plant_id', plantId).single());
+      return { ...row, unread_count: row.unread_count ?? 0 };
+    },
+
+    async markChatRead(plantId, messageId) {
+      return one(await client.rpc('mark_chat_read', { p_plant_id: plantId, p_message_id: messageId }));
+    },
+
+    async registerPush(registration) {
+      return one(await client.rpc('register_push', {
+        p_platform: registration.platform, p_token: registration.token,
+        p_keys: registration.platform === 'web' ? registration.keys : {},
+      }));
+    },
+
+    async unregisterPush(token) {
+      return one(await client.rpc('unregister_push', { p_token: token }));
+    },
+
+    async getChatPage(plantId, limit, before) {
+      let query = client.from('chat_messages').select('*').eq('plant_id', plantId);
+      if (before) query = query.lt('id', before.id);
+      return list(await query.order('id', { ascending: false }).limit(limit)).map(parseChatMessage);
     },
 
     async getFirstUserMessage(plantId, from, to) {
@@ -277,39 +353,54 @@ export function createSupabaseSource(client: Client): DataSource {
           .select('*')
           .eq('plant_id', plantId)
           .eq('role', 'user')
+          .eq('kind', 'text')
           .gte('created_at', from.toISOString())
           .lt('created_at', to.toISOString())
           .order('created_at')
           .order('id')
           .limit(1),
       );
-      return rows[0] ?? null;
+      return rows[0] ? parseChatMessage(rows[0]) : null;
     },
 
     async sendChat(plantId, message) {
-      const { data, error } = await client.functions.invoke<{ reply: ChatMessageRow }>('chat', {
+      const { data, error } = await client.functions.invoke<{ reply: unknown }>('chat', {
         body: { plant_id: plantId, message },
       });
       if (error) throw await chatError(error);
       if (!data?.reply) throw new ChatError('failed', 'chat returned no reply');
-      return data.reply;
+      const reply = chatMessage.safeParse(data.reply);
+      if (!reply.success || reply.data.role !== 'plant') throw new ChatError('failed', 'Invalid reply');
+      return reply.data;
     },
 
     subscribe({ deviceId, plantId }, handlers) {
-      // One channel per table: Realtime rejects every binding on a channel when one of them is
-      // invalid (e.g. a table missing from the publication), which would silence the readings signal.
       const bindings: [LiveTable, 'INSERT' | 'UPDATE', string, (row: Record<string, unknown>) => void][] = [
         ['readings', 'INSERT', `device_id=eq.${deviceId}`, () => handlers.onReading()],
         ['devices', 'UPDATE', `id=eq.${deviceId}`, (row) => handlers.onDevice(row as Device)],
-        ['chat_messages', 'INSERT', `plant_id=eq.${plantId}`, (row) => handlers.onChatMessage(row as ChatMessageRow)],
+        ['chat_messages', 'INSERT', `plant_id=eq.${plantId}`, (row) => {
+          const message = chatMessage.safeParse(row);
+          if (message.success) handlers.onChatMessage(message.data);
+        }],
+        ['care_events', 'INSERT', `plant_id=eq.${plantId}`, (row) => {
+          const event = careEvent.safeParse(row);
+          if (event.success) handlers.onCareEvent?.(event.data);
+        }],
+        ['insights', 'INSERT', `plant_id=eq.${plantId}`, (row) => handlers.onInsight?.(row as Insight)],
       ];
-      const channels = bindings.map(([table, event, filter, apply]) => {
+      const active = bindings.filter(([table]) => deviceId || (table !== 'devices' && table !== 'readings'));
+      const channels = active.map(([table, event, filter, apply]) => {
         let subscribedOnce = false;
-        return client
-          .channel(`live:${table}:${deviceId}`)
+        const channel = client
+          .channel(`live:${table}:${deviceId ?? plantId}`)
           .on('postgres_changes', { event, schema: 'public', table, filter }, (payload) =>
             apply(payload.new as Record<string, unknown>),
-          )
+          );
+        if (table === 'insights') {
+          channel.on('postgres_changes', { event: 'UPDATE', schema: 'public', table, filter },
+            (payload) => apply(payload.new as Record<string, unknown>));
+        }
+        return channel
           .on('system', {}, (payload: { extension?: string; status?: string }) => {
             if (payload.extension === 'postgres_changes' && payload.status === 'ok') handlers.onReady?.(table);
           })

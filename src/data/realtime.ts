@@ -3,34 +3,25 @@ import { useCallback, useEffect, useRef } from 'react';
 
 import { STATUS_POLL_MS, statusRefetchDelayMs } from '@/domain/status-freshness';
 import { localDate, localDayBounds } from '@/domain/time';
+import { parseChatMessage } from './agent-schema';
 import { useDataSource } from './context';
 import { isDayQuery, keys } from './keys';
 import { invalidateSoilDerived } from './queries/calibration';
+import { invalidateCare } from './queries/care';
 import { addChatMessage } from './queries/chat';
 import { useDevice } from './queries/device';
 import { usePlant } from './queries/plant';
 import { usePlantStatus } from './queries/status';
 import type { Device, OfflinePeriodRow } from './types';
 
-/** A gateway outbox flush arrives as a burst of INSERTs; they collapse into one re-read. */
 export const SIGNAL_COALESCE_MS = 500;
-/** Lets readings stamped just before local midnight arrive before the ended day is re-read. */
 export const ROLLOVER_SLACK_MS = 30_000;
 
-/**
- * Keeps cached data live (§5.5). Realtime: a `readings` INSERT is a signal to re-read the latest
- * row, the 24 h series, the status and today's activity; a `devices` UPDATE is applied and
- * refreshes status and today's activity; `chat_messages` INSERTs are merged into the
- * conversation; a reconnect invalidates everything. Because a silent Pi sends no events, the
- * status and today's activity are also refreshed at `latest_reading_at + 185 s` (re-armed after
- * every fetch) and every 60 s while the app is focused. The first refresh after local midnight
- * also re-reads the day that just ended, whose cache still holds a partial-day window.
- */
 export function useLiveUpdates(): void {
   const source = useDataSource();
   const qc = useQueryClient();
   const plant = usePlant().data;
-  const device = useDevice().data;
+  const { data: device, isPending: detectingDevice } = useDevice();
   const status = usePlantStatus();
   const plantId = plant?.id;
   const deviceId = device?.id;
@@ -38,17 +29,20 @@ export function useLiveUpdates(): void {
 
   const lastDayRef = useRef<string | null>(null);
   useEffect(() => {
-    if (timeZone) lastDayRef.current = localDate(timeZone, new Date());
-  }, [timeZone]);
+    if (timeZone) lastDayRef.current = localDate(timeZone, source.fixedNow ?? new Date());
+  }, [timeZone, source.fixedNow]);
   const refreshLive = useCallback(() => {
-    if (!plantId || !deviceId || !timeZone) return;
-    const today = localDate(timeZone, new Date());
+    if (!plantId) return;
+    void qc.invalidateQueries({ queryKey: keys.mood(plantId) });
+    void qc.invalidateQueries({ queryKey: keys.careOverview(plantId) });
+    if (!deviceId || !timeZone) return;
+    const today = localDate(timeZone, source.fixedNow ?? new Date());
     const previous = lastDayRef.current;
     lastDayRef.current = today;
     void qc.invalidateQueries({ queryKey: keys.status(plantId) });
     void qc.invalidateQueries({ predicate: isDayQuery(deviceId, today) });
     if (previous && previous !== today) void qc.invalidateQueries({ predicate: isDayQuery(deviceId, previous) });
-  }, [qc, plantId, deviceId, timeZone]);
+  }, [qc, plantId, deviceId, timeZone, source.fixedNow]);
 
   const refreshRef = useRef(refreshLive);
   useEffect(() => {
@@ -56,9 +50,10 @@ export function useLiveUpdates(): void {
   }, [refreshLive]);
 
   useEffect(() => {
-    if (!plantId || !deviceId) return;
+    if (!plantId || detectingDevice) return;
     let pending: ReturnType<typeof setTimeout> | null = null;
     const onSignal = () => {
+      if (!deviceId) return;
       void qc.invalidateQueries({ queryKey: ['latest', deviceId] });
       void qc.invalidateQueries({ queryKey: keys.readings24h(deviceId) });
       void qc.invalidateQueries({ queryKey: ['readings', 'day', deviceId] });
@@ -82,8 +77,20 @@ export function useLiveUpdates(): void {
           refreshRef.current();
         },
         onChatMessage: (row) => {
-          addChatMessage(qc, row);
+          addChatMessage(qc, row.kind ? row : parseChatMessage(row));
+          if (row.role === 'plant') void qc.invalidateQueries({ queryKey: keys.chatUnread(plantId) });
+          if (row.trigger === 'reminder') void qc.invalidateQueries({ queryKey: keys.reminders(plantId) });
           if (row.role === 'user') refreshRef.current();
+        },
+        onCareEvent: () => invalidateCare(qc, plantId),
+        onInsight: () => void qc.invalidateQueries({ queryKey: keys.insights(plantId) }),
+        onReady: (table) => {
+          if (table === 'chat_messages') {
+            void qc.invalidateQueries({ queryKey: keys.chat(plantId) });
+            void qc.invalidateQueries({ queryKey: keys.chatUnread(plantId) });
+          }
+          if (table === 'care_events') invalidateCare(qc, plantId);
+          if (table === 'insights') void qc.invalidateQueries({ queryKey: keys.insights(plantId) });
         },
         onReconnect: () => void qc.invalidateQueries(),
       },
@@ -92,7 +99,7 @@ export function useLiveUpdates(): void {
       if (pending) clearTimeout(pending);
       unsubscribe();
     };
-  }, [source, qc, plantId, deviceId]);
+  }, [source, qc, plantId, deviceId, detectingDevice]);
 
   useEffect(() => {
     const id = setInterval(() => {
@@ -102,10 +109,10 @@ export function useLiveUpdates(): void {
   }, []);
 
   useEffect(() => {
-    if (!timeZone) return;
+    if (!timeZone || source.fixedNow) return;
     let id: ReturnType<typeof setTimeout>;
     const arm = () => {
-      const end = localDayBounds(timeZone, localDate(timeZone, new Date())).end;
+      const end = localDayBounds(timeZone, localDate(timeZone, source.fixedNow ?? new Date())).end;
       id = setTimeout(() => {
         refreshRef.current();
         arm();
@@ -113,16 +120,14 @@ export function useLiveUpdates(): void {
     };
     arm();
     return () => clearTimeout(id);
-  }, [timeZone]);
+  }, [timeZone, source.fixedNow]);
 
   const latestReadingAt = status.data?.latest_reading_at;
   const fetchedAt = status.dataUpdatedAt;
 
-  // Past days are otherwise never refetched, so one cached while its outage was still running
-  // would keep "Offline since …" after the device came back.
   useEffect(() => {
     if (!deviceId || !timeZone || !latestReadingAt) return;
-    const today = localDate(timeZone, new Date());
+    const today = localDate(timeZone, source.fixedNow ?? new Date());
     void qc.invalidateQueries({
       predicate: (q) =>
         q.queryKey[0] === 'day' &&
@@ -131,14 +136,15 @@ export function useLiveUpdates(): void {
         q.queryKey[3] === 'offline' &&
         hasOngoingBefore(q.state.data as OfflinePeriodRow[] | undefined, latestReadingAt),
     });
-  }, [qc, deviceId, timeZone, latestReadingAt]);
+  }, [qc, deviceId, timeZone, latestReadingAt, source.fixedNow]);
 
   useEffect(() => {
+    if (source.fixedNow) return;
     const delay = statusRefetchDelayMs(latestReadingAt, new Date());
     if (delay == null) return;
     const id = setTimeout(() => refreshRef.current(), delay);
     return () => clearTimeout(id);
-  }, [latestReadingAt, fetchedAt]);
+  }, [latestReadingAt, fetchedAt, source.fixedNow]);
 }
 
 function hasOngoingBefore(rows: OfflinePeriodRow[] | undefined, readingAt: string): boolean {

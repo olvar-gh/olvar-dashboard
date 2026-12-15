@@ -7,7 +7,6 @@ import { useBreakpoint } from '@/theme';
 
 import { useDeviceRows } from '../hooks';
 
-/** Desktop "Devices & calibration" card: gateway, sensor node, soil probe (Recalibrate), climate sensor + GY-302. */
 export function DevicesCard() {
   const d = useDeviceRows();
   const router = useRouter();
@@ -24,7 +23,6 @@ export function DevicesCard() {
             title={row.title}
             subtitle={row.subtitle}
             icon={row.icon}
-            // On a phone-width page the Recalibrate button leaves no room for the status as well.
             status={row.recalibrate && compact ? undefined : (row.status ?? undefined)}
             divider={i > 0}
             testID={`device-${row.key}`}

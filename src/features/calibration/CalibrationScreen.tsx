@@ -22,7 +22,6 @@ import { SENSOR_LABEL, ageLabel, stabilityLabel, type CaptureStep } from './wiza
 
 const ACTION_LABEL = { dry: 'Capture Dry Reading', wet: 'Capture Wet Reading', review: 'Save Calibration' } as const;
 
-/** iPhone "Soil Calibration" form sheet (Figma 134:2509), presented by the shell's native stack. */
 export function CalibrationScreen() {
   const w = useCalibrationWizard();
   const guard = useDismissGuard({ dirty: w.dirty, saving: w.saving });
@@ -31,7 +30,6 @@ export function CalibrationScreen() {
 
 export type CalibrationSheetProps = {
   w: CalibrationWizard;
-  /** Shows the native header with a Close button; needs the router's stack. */
   onClose?: () => void;
   onSaved: () => void;
 };
@@ -91,7 +89,7 @@ function Body({ w }: { w: CalibrationWizard }) {
       <EmptyState
         icon="droplet"
         title="No Readings Yet"
-        body="The ESP32 sends a reading every minute over Wi-Fi · MQTT. Calibration starts with the first one."
+        body="The ESP32 sends a reading every minute over Wi-Fi and MQTT. Calibration starts with the first one."
       />
     );
   }

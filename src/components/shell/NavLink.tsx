@@ -7,17 +7,12 @@ export type NavLinkProps = {
   label: string;
   selected?: boolean;
   style: StyleProp<ViewStyle>;
-  /** Layout of the link in its parent (flex share, width): the <a> itself cannot be styled. */
   containerStyle?: StyleProp<ViewStyle>;
   hoverStyle?: StyleProp<ViewStyle>;
   testID?: string;
   children: ReactNode;
 };
 
-/**
- * A web link (an <a>, so it opens in a new tab and shows the URL) styled as a nav item. Link with
- * asChild drops the child's style on web, so the item is styled on an inner view.
- */
 export function NavLink({
   href,
   label,

@@ -3,15 +3,9 @@ import { Fragment } from 'react';
 import { StyleSheet, View, type ViewStyle } from 'react-native';
 
 export type WebStackOptions = {
-  /** `overlay` keeps the screen below it rendered, for modals such as calibration over Settings. */
   presentation?: 'page' | 'overlay';
 };
 
-/**
- * Stack for the desktop web shell. Expo Router's Stack lays every screen out with absoluteFill,
- * which pins pages to the viewport height; this one keeps the focused page in normal flow so the
- * document grows with its content and the browser scrolls it.
- */
 export function WebStack({ overlays = [] }: { overlays?: string[] }) {
   return (
     <Navigator>
@@ -47,6 +41,5 @@ function WebStackContent() {
 }
 
 const styles = StyleSheet.create({
-  // A fixed layer over the page, not part of the document height.
   overlay: { position: 'fixed' as ViewStyle['position'], top: 0, right: 0, bottom: 0, left: 0, zIndex: 10 },
 });

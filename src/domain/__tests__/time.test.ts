@@ -83,14 +83,12 @@ describe('localDayBounds', () => {
   });
 
   it('starts at the transition when DST skips midnight (America/Santiago)', () => {
-    // 2026-09-06 00:00 -04 jumps to 01:00 -03: the day starts at 04:00 UTC and lasts 23 h.
     const b = localDayBounds('America/Santiago', '2026-09-06');
     expect(iso(b.start)).toBe('2026-09-06T04:00:00.000Z');
     expect(b.hours).toBe(23);
   });
 
   it('takes the first midnight when DST repeats the hour before it (America/Santiago)', () => {
-    // 2026-04-05 00:00 -03 falls back to 2026-04-04 23:00 -04: the 4th lasts 25 h.
     const b = localDayBounds('America/Santiago', '2026-04-04');
     expect(iso(b.start)).toBe('2026-04-04T03:00:00.000Z');
     expect(iso(b.end)).toBe('2026-04-05T04:00:00.000Z');

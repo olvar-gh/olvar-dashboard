@@ -27,7 +27,6 @@ it('scrolls on the initial layout only, not when a query refetches after a save'
     await waitFor(() => expect(scrollTo).toHaveBeenCalledTimes(2));
     const settled = scrollTo.mock.calls.length;
 
-    // A saved range changes the thresholds key; a slow answer leaves the new query pending a while.
     const real = source.getEffectiveThresholds.bind(source);
     let release!: () => void;
     const gate = new Promise<void>((r) => (release = r));

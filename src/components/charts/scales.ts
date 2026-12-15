@@ -1,6 +1,3 @@
-// Pure chart maths: series cleanup, value domains, ticks in the plant time zone.
-// Charts never judge values; bands and thresholds are numbers handed in by the screen.
-
 import { formatLocalDate, formatTime } from '@/domain/format';
 import { addDays, localDate, startOfLocalDay, tzOffsetMs, type LocalDate } from '@/domain/time';
 
@@ -19,10 +16,6 @@ export function toMs(t: Date | string | number): number {
   return typeof t === 'number' ? t : new Date(t).getTime();
 }
 
-/**
- * Sorted points with numeric times. Non-finite values become null, and points
- * outside `domain` are dropped.
- */
 export function normalizeSeries(data: readonly SeriesPoint[], domain?: TimeDomain): Point[] {
   const out: Point[] = [];
   for (const p of data) {
@@ -34,10 +27,6 @@ export function normalizeSeries(data: readonly SeriesPoint[], domain?: TimeDomai
   return out.sort((a, b) => a.t - b.t);
 }
 
-/**
- * Runs of consecutive non-null points. A null value (read failed) always breaks
- * the line; `maxGapMs` also breaks it where two readings are further apart.
- */
 export function splitSegments(points: readonly Point[], maxGapMs?: number): DefinedPoint[][] {
   const segments: DefinedPoint[][] = [];
   let current: DefinedPoint[] = [];
@@ -54,7 +43,6 @@ export function splitSegments(points: readonly Point[], maxGapMs?: number): Defi
   return segments;
 }
 
-/** The newest point, if it holds a value. A failed latest read gets no marker. */
 export function latestDefined(points: readonly Point[]): DefinedPoint | null {
   const last = points[points.length - 1];
   return last && last.v != null ? { t: last.t, v: last.v } : null;
@@ -75,21 +63,15 @@ function niceStepAtLeast(raw: number): number {
 }
 
 export type ValueDomainOptions = {
-  /** Number of evenly spaced gridlines, ends included. */
   ticks?: number;
-  /** Extra values that must be visible (band edges, thresholds). */
   include?: readonly (number | null | undefined)[];
-  /** Lowest allowed value, for example 0 for lux or soil %. */
   floor?: number;
-  /** Highest allowed value, for example 100 for %. */
   ceil?: number;
-  /** Domain used when there is nothing to show. */
   fallback?: readonly [number, number];
 };
 
 export type ValueDomain = { domain: [number, number]; ticks: number[] };
 
-/** A domain split into `ticks − 1` equal, round steps that covers every value and stays within floor/ceil. */
 export function valueDomain(values: readonly number[], opts: ValueDomainOptions = {}): ValueDomain {
   const count = Math.max(2, opts.ticks ?? 5);
   const all = [...values, ...(opts.include ?? [])].filter(
@@ -127,7 +109,6 @@ function round(v: number): number {
   return Math.round(v * 1e6) / 1e6;
 }
 
-/** Axis label: 1600 → "1.6k", 12.5 → "12.5", 20 → "20". */
 export function formatTick(v: number): string {
   if (Math.abs(v) >= 1000) return `${trim(v / 1000)}k`;
   return trim(v);
@@ -137,17 +118,10 @@ function trim(v: number): string {
   return String(Math.round(v * 10) / 10);
 }
 
-/** Local wall-clock milliseconds since the epoch (UTC fields read as local time). */
 function wallMs(timeZone: string, t: number): number {
   return t + tzOffsetMs(timeZone, t);
 }
 
-/**
- * Start of the plant-local clock hour holding `t`. Unlike flooring to UTC hours this
- * matches the local clock in :30/:45 zones, and the repeated hour of a fall-back
- * day stays two separate hours. When the offset changes inside the hour (for example
- * Lord Howe's 30-minute DST shift) the hour after the change starts at the change.
- */
 export function localHourStart(t: number, timeZone: string): number {
   const offset = tzOffsetMs(timeZone, t);
   const naive = t - ((((t + offset) % HOUR_MS) + HOUR_MS) % HOUR_MS);
@@ -155,18 +129,14 @@ export function localHourStart(t: number, timeZone: string): number {
   return offsetChange(naive, t, timeZone);
 }
 
-/** Start of the plant-local clock hour after the one starting at `start` (see `localHourStart`). */
 export function nextLocalHourStart(start: number, timeZone: string): number {
   const offset = tzOffsetMs(timeZone, start);
   const naive = start + HOUR_MS - ((((start + offset) % HOUR_MS) + HOUR_MS) % HOUR_MS);
   if (tzOffsetMs(timeZone, naive) === offset) return naive;
-  // Historical offsets that change off the quarter hour (Africa/Monrovia 1972) would round
-  // back to `start`; always move forward so callers stepping bucket by bucket terminate.
   const change = offsetChange(start, naive, timeZone);
   return change > start ? change : naive;
 }
 
-/** First quarter-hour instant in `(from, to]` whose offset is the one at `to` (offsets change on quarter hours). */
 function offsetChange(from: number, to: number, timeZone: string): number {
   const offset = tzOffsetMs(timeZone, to);
   let t = Math.floor(to / QUARTER_MS) * QUARTER_MS;
@@ -174,11 +144,6 @@ function offsetChange(from: number, to: number, timeZone: string): number {
   return t;
 }
 
-/**
- * Instants inside `domain` where the plant-local clock shows a whole hour that
- * is a multiple of `everyHours`. Works for :30/:45 offsets and DST days; a
- * repeated hour on the fall-back day is labelled once.
- */
 export function hourTicks(domain: TimeDomain, timeZone: string, everyHours: number): Tick[] {
   const quarter = 15 * MINUTE_MS;
   const out: Tick[] = [];
@@ -197,10 +162,6 @@ export function hourTicks(domain: TimeDomain, timeZone: string, everyHours: numb
   return out;
 }
 
-/**
- * Local midnights inside `domain`, every `everyDays` days from the first one,
- * labelled "Nov 5".
- */
 export function dayTicks(domain: TimeDomain, timeZone: string, everyDays = 1): Tick[] {
   const out: Tick[] = [];
   const last = localDate(timeZone, domain[1]);
@@ -215,13 +176,8 @@ export function dayTicks(domain: TimeDomain, timeZone: string, everyDays = 1): T
 
 const HOUR_STEPS = [1, 2, 3, 6, 12];
 const DAY_STEPS = [1, 2, 7, 14];
-// "Nov 12" is about 34 px wide, so date labels need far less room than the hour default.
 const DAY_MIN_SPACING = 72;
 
-/**
- * Time-axis ticks for a plot `width` pixels wide: hours for spans up to 36 h,
- * otherwise days, spaced at least `minSpacing` pixels apart.
- */
 export function timeTicks(domain: TimeDomain, timeZone: string, width: number, minSpacing = 120): Tick[] {
   const span = domain[1] - domain[0];
   if (span <= 0 || width <= 0) return [];
@@ -239,7 +195,6 @@ export type WeekDay = { date: LocalDate; start: number; end: number; label: stri
 
 const WEEKDAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
 
-/** The 7 local days from `weekStart`, with their real (23–25 h) bounds and "Sun 1" labels. */
 export function weekDays(weekStart: LocalDate, timeZone: string): WeekDay[] {
   return Array.from({ length: 7 }, (_, i) => {
     const date = addDays(weekStart, i);
@@ -254,7 +209,6 @@ export function weekDays(weekStart: LocalDate, timeZone: string): WeekDay[] {
   });
 }
 
-/** Linear map from `domain` onto `range`; a zero-width domain maps to the range start. */
 export function linear(domain: readonly [number, number], range: readonly [number, number]) {
   const [d0, d1] = domain;
   const [r0, r1] = range;
@@ -266,11 +220,6 @@ export function clamp(v: number, lo: number, hi: number): number {
   return Math.min(hi, Math.max(lo, v));
 }
 
-/**
- * Averages dense series into at most `maxPoints` time bins so the line follows
- * the pixel grid. A bin holding a failed read keeps a null point, so gaps
- * survive, and the newest point is kept exactly as read.
- */
 export function downsample(points: readonly Point[], maxPoints: number): Point[] {
   if (points.length <= maxPoints || points.length < 3 || maxPoints < 2) return [...points];
   const last = points[points.length - 1];
@@ -299,12 +248,6 @@ export function downsample(points: readonly Point[], maxPoints: number): Point[]
   return out;
 }
 
-/**
- * Thins a run drawn as a step line without moving its jumps: each time bin keeps
- * its first reading, both readings either side of the biggest change (a
- * watering) and its last reading, all exactly as read. Averaging would turn a
- * jump into a ramp and move it to the bin's mean time.
- */
 export function downsampleStep(points: readonly DefinedPoint[], maxPoints: number): DefinedPoint[] {
   if (points.length <= maxPoints || points.length < 3) return [...points];
   const bins = Math.max(1, Math.floor((maxPoints - 1) / 4));
@@ -333,11 +276,6 @@ export function downsampleStep(points: readonly DefinedPoint[], maxPoints: numbe
   return out;
 }
 
-/**
- * Splits on real gaps first, then thins each run to its share of `maxPoints`
- * by time span, so resizing never invents or hides an outage. Step runs keep
- * their jumps (downsampleStep).
- */
 export function drawableSegments(
   points: readonly Point[],
   maxPoints: number,

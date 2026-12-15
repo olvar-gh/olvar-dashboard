@@ -5,7 +5,6 @@ export type DayPart = 'offline' | 'extrema' | 'chat';
 export const keys = {
   session: ['session'] as const,
   plant: ['plant'] as const,
-  // Plant-derived inputs are part of the keys so an edit starts a fetch with the new snapshot.
   thresholds: (plantId: string, inputs: string) => ['thresholds', plantId, inputs] as const,
   status: (plantId: string) => ['status', plantId] as const,
   device: (plantId: string) => ['device', plantId] as const,
@@ -18,11 +17,18 @@ export const keys = {
     ['daily', deviceId, fromDate, toDate, timeZone] as const,
   day: (deviceId: string, date: string, part: DayPart, timeZone: string) =>
     ['day', deviceId, date, part, timeZone] as const,
+  mood: (plantId: string) => ['mood', plantId] as const,
+  careOverview: (plantId: string) => ['care-overview', plantId] as const,
+  logCare: (plantId: string) => ['log-care', plantId] as const,
+  careEvents: (plantId: string) => ['care-events', plantId] as const,
+  reminders: (plantId: string) => ['reminders', plantId] as const,
+  agentSettings: (plantId: string) => ['agent-settings', plantId] as const,
+  insights: (plantId: string) => ['insights', plantId] as const,
+  chatUnread: (plantId: string) => ['chat-unread', plantId] as const,
   chat: (plantId: string) => ['chat', plantId] as const,
   chatLive: (plantId: string) => ['chat-live', plantId] as const,
 };
 
-/** One local day's activity queries (offline periods, extrema, first message) for a device. */
 export function isDayQuery(deviceId: string, date: string) {
   return (q: Query) => q.queryKey[0] === 'day' && q.queryKey[1] === deviceId && q.queryKey[2] === date;
 }

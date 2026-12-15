@@ -1,10 +1,3 @@
-// T4 live checks against the gateway's local Supabase stack (`supabase start` + seed in olvar-gateway).
-// Runs only with SUPABASE_LOCAL=1:
-//   SUPABASE_LOCAL=1 EXPO_PUBLIC_SUPABASE_URL=http://127.0.0.1:54321 EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY=sb_publishable_... \
-//   [SUPABASE_SECRET_KEY=sb_secret_...] npx playwright test e2e/web/live.spec.ts
-// With SUPABASE_SECRET_KEY and a loopback URL the suite writes readings the way the gateway does: it seeds one
-// reading on every whole minute of the last 32 h that has none, so a seed older than a day still passes. It never
-// writes to any other host; there, or without the key, missing minutes skip the history checks instead.
 import { expect, test } from '@playwright/test';
 import { createClient, type SupabaseClient } from '@supabase/supabase-js';
 
@@ -21,7 +14,6 @@ const MIN = 60_000;
 const HOUR = 60 * MIN;
 const HISTORY = 32 * HOUR;
 
-/** Why this run may not write readings, or null when it may. */
 const writeBlock = !secret
   ? 'needs SUPABASE_SECRET_KEY to write readings like the gateway'
   : !isLoopback(url)
@@ -56,7 +48,6 @@ function isLoopback(target: string) {
   }
 }
 
-/** recorded_at of every reading within 30 s of [from, to], read straight from the table, page by page. */
 async function recordedTimes(client: SupabaseClient<Database>, deviceId: string, from: number, to: number) {
   const out: number[] = [];
   for (let page = 0; ; page++) {
@@ -75,7 +66,6 @@ async function recordedTimes(client: SupabaseClient<Database>, deviceId: string,
   }
 }
 
-/** Whole minutes in [from, to] with no reading within 30 s; covering them all leaves no gap over 2 min. */
 function uncoveredMinutes(sorted: number[], from: number, to: number) {
   const out: number[] = [];
   let i = 0;
@@ -161,7 +151,6 @@ test('device_offline_periods finds no gap in a covered day and returns nothing p
   const plant = (await source.getPlant())!;
   const device = (await source.getDevice(plant.id))!;
   const now = Date.now();
-  // Every minute of the last 32 h has a reading (seed reboot included), so this day has no offline period.
   const seeded = await source.getOfflinePeriods(device.id, new Date(now - 30 * 3_600_000), new Date(now - 6 * 3_600_000));
   expect(seeded).toEqual([]);
   const old = await source.getOfflinePeriods(device.id, new Date(now - 100 * 86_400_000), new Date(now - 99 * 86_400_000));
@@ -214,4 +203,80 @@ test('a new reading reaches the Realtime signal and the latest row within 2 s', 
   expect(Date.now() - sentAt).toBeLessThan(2_000);
   expect(Date.parse(latest.recorded_at)).toBe(Date.parse(recordedAt));
   stop();
+});
+
+test.describe('agent space against the gateway functions', () => {
+  test.skip(!isLoopback(url), `refuses owner writes to ${url}: the agent space checks only run against a localhost or 127.0.0.1 Supabase`);
+
+  test('the conversation loads stored and proactive plant messages with parsed kinds', async () => {
+    const { source } = await signedIn();
+    const plant = (await source.getPlant())!;
+    const page = await source.getChatPage(plant.id, 50);
+    expect(page.length).toBeGreaterThan(0);
+    expect(page.some((m) => m.role === 'user')).toBe(true);
+    const proactive = page.filter((m) => m.role === 'plant' && m.trigger !== null && m.trigger !== 'reply');
+    expect(proactive.length).toBeGreaterThan(0);
+    expect(new Set(page.map((m) => m.kind))).toContain('text');
+  });
+
+  test('sending a message gets a plant reply with at most two quick replies', async () => {
+    const { source } = await signedIn();
+    const plant = (await source.getPlant())!;
+    const reply = await source.sendChat(plant.id, 'How are you today?');
+    expect(reply.role).toBe('plant');
+    expect(reply.kind).toBe('text');
+    expect(reply.trigger).toBe('reply');
+    expect(reply.content.length).toBeGreaterThan(0);
+    expect(reply.content).not.toContain('\u2014');
+    const suggestions = reply.kind === 'text' ? (reply.payload.suggestions ?? []) : [];
+    expect(suggestions.length).toBeLessThanOrEqual(2);
+    for (const s of suggestions) expect(s.label.length).toBeLessThanOrEqual(28);
+    const latest = await source.getChatPage(plant.id, 5);
+    expect(latest.some((m) => m.id === reply.id)).toBe(true);
+  });
+
+  test('logging care writes the event row and a thank-you and raises the care counts', async () => {
+    const { source } = await signedIn();
+    const plant = (await source.getPlant())!;
+    const before = await source.getCareOverview(plant.id);
+    const key = `live-${Date.now()}`;
+    const result = await source.logCare(plant.id, { kinds: ['watered'], source: 'quick_action', idempotency_key: key });
+    expect(result.events.map((e) => e.kind)).toEqual(['watered']);
+    const event = result.messages.find((m) => m.role === 'event');
+    expect(event?.content).toMatch(/^Watered, \d\d:\d\d$/);
+    const thanks = result.messages.find((m) => m.role === 'plant');
+    expect(thanks?.trigger).toBe('care_thanks');
+    const retry = await source.logCare(plant.id, { kinds: ['watered'], source: 'quick_action', idempotency_key: key });
+    expect(retry.events.map((e) => e.id)).toEqual(result.events.map((e) => e.id));
+    const after = await source.getCareOverview(plant.id);
+    expect(after.counts_30d.watered ?? 0).toBe((before.counts_30d.watered ?? 0) + 1);
+    expect(after.streak_days).toBeGreaterThanOrEqual(before.streak_days);
+    expect(after.last_event?.kind).toBe('watered');
+    const history = await source.listCareEvents(plant.id, 5);
+    expect(history[0].id).toBe(result.events[0].id);
+  });
+
+  test('changed check-in settings persist for a new session', async () => {
+    const { source } = await signedIn();
+    const plant = (await source.getPlant())!;
+    const original = await source.getAgentSettings(plant.id);
+    try {
+      await source.updateAgentSettings(plant.id, { check_in_mode: 'three_daily', quiet_start: '23:30:00' });
+      const { source: fresh } = await signedIn();
+      expect(await fresh.getAgentSettings(plant.id)).toMatchObject({ check_in_mode: 'three_daily', quiet_start: '23:30:00' });
+    } finally {
+      await source.updateAgentSettings(plant.id, { check_in_mode: original.check_in_mode, quiet_start: original.quiet_start });
+    }
+  });
+
+  test('mark_chat_read clears the unread state and never moves backwards', async () => {
+    const { source } = await signedIn();
+    const plant = (await source.getPlant())!;
+    const latest = await source.getChatPage(plant.id, 1);
+    const last = latest[0];
+    await source.markChatRead(plant.id, last.id);
+    expect((await source.getChatUnread(plant.id)).unread_count).toBe(0);
+    await source.markChatRead(plant.id, 1);
+    expect((await source.getChatUnread(plant.id)).unread_count).toBe(0);
+  });
 });

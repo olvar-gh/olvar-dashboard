@@ -9,7 +9,6 @@ export type { SegmentedOption, SegmentedProps } from './Segmented.types';
 
 const STEP: Record<string, number> = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 };
 
-/** Range switch from the Sensors filter bar (24 hours · 7 days · 30 days). */
 export function Segmented<V extends string>({ options, value, onChange, accessibilityLabel, style, testID }: SegmentedProps<V>) {
   const refs = useRef<(ComponentRef<typeof View> | null)[]>([]);
   const current = options.findIndex((o) => o.value === value);

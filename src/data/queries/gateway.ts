@@ -7,7 +7,6 @@ import { useSession } from './account';
 
 const TICK_MS = 15_000;
 
-/** The gateway row, polled every 60 s (it has no Realtime), with its heartbeat age and the 420 s stale rule. */
 export function useGateway() {
   const source = useDataSource();
   const { session } = useSession();

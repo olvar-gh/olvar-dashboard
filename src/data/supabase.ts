@@ -8,7 +8,6 @@ import type { Database } from './database.types';
 
 let client: SupabaseClient<Database> | undefined;
 
-/** The app's Supabase client (publishable key + the owner's persisted session). */
 export function getSupabase(): SupabaseClient<Database> {
   if (client) return client;
   const env = getEnv();
@@ -22,7 +21,6 @@ export function getSupabase(): SupabaseClient<Database> {
     },
   });
   if (Platform.OS !== 'web') {
-    // Native timers do not run in the background, so token refresh follows the app state.
     AppState.addEventListener('change', (state) => {
       if (state === 'active') void created.auth.startAutoRefresh();
       else void created.auth.stopAutoRefresh();

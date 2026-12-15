@@ -9,14 +9,11 @@ import { colors } from '@/theme';
 import { useCareTargets } from '../hooks';
 import { formatNow, formatRange, METRICS, okRange, scaleFor, speciesName, usesPreset } from '../model';
 
-/** iPhone care targets: the preset switch, each metric's ideal range, and Low/High rows while editing. */
 export function CareTargetsScreen() {
   const c = useCareTargets();
   const { edit } = useLocalSearchParams<{ edit?: string }>();
   const p = c.plant.data;
   const ready = !!p && !c.thresholds.isPending;
-  // `edit=1` (the Settings switch turned off) opens the editor once; a save changes the thresholds
-  // query, and the editor must not reopen when it settles.
   const editConsumed = useRef(false);
 
   useEffect(() => {
@@ -39,9 +36,6 @@ export function CareTargetsScreen() {
   };
 
   return (
-    // The scroll view keeps the focused field above the keyboard and insets its content by the
-    // keyboard height, so Save Ranges can be scrolled above it; each decimal pad's Done closes it.
-    // A tap on Save while typing presses it instead of only closing the keyboard.
     <PageScroll
       testID="care-targets-screen"
       keyboardDismissMode="interactive"

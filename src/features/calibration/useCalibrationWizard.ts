@@ -26,10 +26,6 @@ export type SubmitResult = 'saved' | 'gone' | (string & {});
 
 type QueryState = 'pending' | 'error' | 'ok';
 
-/**
- * Errors win over pending: a query waiting on a failed prerequisite stays pending (disabled)
- * forever. The device and readings only count as loading once their prerequisite is there.
- */
 export function loadState(q: {
   plant: QueryState;
   device: QueryState;
@@ -51,7 +47,6 @@ export function closeCalibration() {
   else router.replace(hrefs.settings);
 }
 
-/** Everything both calibration screens show, and the wizard actions. */
 export function useCalibrationWizard() {
   const plant = usePlant();
   const device = useDevice();
@@ -61,16 +56,12 @@ export function useCalibrationWizard() {
   const [state, dispatch] = useReducer(wizardReducer, initialWizard);
   const timeZone = plant.data?.timezone ?? 'UTC';
   const rows = readings.data;
-  // Read at the moment of a capture or a confirmed retake, not from the render that showed
-  // the button (a confirmation alert can stay open while readings arrive).
   const latestIdRef = useRef(0);
   useEffect(() => {
     latestIdRef.current = rows?.[0]?.id ?? 0;
   }, [rows]);
   const baselineNow = (): Baseline => ({ id: latestIdRef.current, at: Date.now() });
 
-  // Cached rows (possibly still fresh by staleTime, so no fetch on mount) would count readings
-  // taken while the sheet was closed, so every session pins its baseline from its own fetch.
   const deviceId = device.data?.id;
   const { refetch: refetchReadings } = readings;
   const mounted = useRef(true);
@@ -81,7 +72,6 @@ export function useCalibrationWizard() {
     };
   }, []);
 
-  /** Fetches the readings and pins the baseline from them, unless one is already pinned. */
   const fetchAndPin = useCallback(async () => {
     const result = await refetchReadings();
     if (!mounted.current || result.isError) return;
@@ -110,7 +100,6 @@ export function useCalibrationWizard() {
   const retry = () => {
     void plant.refetch();
     void device.refetch();
-    // The first fetch may have failed before a baseline was pinned.
     if (deviceId) void fetchAndPin();
   };
 
@@ -125,10 +114,6 @@ export function useCalibrationWizard() {
     dispatch({ type: 'retake', step: which, baseline: baselineNow() });
   };
 
-  /**
-   * Resolves `saved` once stored while this screen is still open, `gone` when it was dismissed
-   * during the request (the caller must not navigate then), else the message to show.
-   */
   const submit = async (): Promise<SubmitResult> => {
     const deviceId = device.data?.id;
     if (!deviceId || state.dry == null || state.wet == null) return SAVE_FAILED;

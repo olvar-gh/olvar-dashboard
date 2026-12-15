@@ -9,16 +9,13 @@ import { useCalibrationWizard } from '../useCalibrationWizard';
 
 const onSaved = jest.fn();
 
-// The route adds the native header and the dismiss guard (useDismissGuard.test.tsx).
 function CalibrationSheet() {
   return <Sheet w={useCalibrationWizard()} onSaved={onSaved} />;
 }
 
 const WAIT = { timeout: 4000 };
-// Each capture waits for the 500 ms reading-signal coalesce, as in the app.
 jest.setTimeout(20_000);
 
-// The fixture only serves readings recorded up to the current time.
 async function addReadings(source: FixtureSource, raws: (number | null)[]) {
   await act(async () => {
     for (const soil_raw of raws) source.addReading({ soil_raw, recorded_at: new Date().toISOString() });
@@ -32,14 +29,14 @@ describe('iOS calibration sheet', () => {
 
   it('captures dry and wet from fresh stable readings and saves them', async () => {
     const { source } = await renderWithFixtures(<CalibrationSheet />);
-    expect(await screen.findByText(/Waiting for fresh readings · 0 of 3/)).toBeTruthy();
+    expect(await screen.findByText(/Waiting for fresh readings, 0 of 3/)).toBeTruthy();
     expect(primary()).toBeDisabled();
 
     await addReadings(source, [2905, 2900, 2910]);
-    expect(await screen.findByText('Stable · last 3 readings agree', {}, WAIT)).toBeTruthy();
+    expect(await screen.findByText('Stable, last 3 readings agree', {}, WAIT)).toBeTruthy();
     await fireEvent.press(primary());
     expect(await screen.findByText('2,905')).toBeTruthy();
-    expect(screen.getByText(/Waiting for fresh readings · 0 of 3/)).toBeTruthy();
+    expect(screen.getByText(/Waiting for fresh readings, 0 of 3/)).toBeTruthy();
 
     await addReadings(source, [1310, 1300, 1305]);
     await waitFor(() => expect(primary()).toBeEnabled(), WAIT);
@@ -57,7 +54,7 @@ describe('iOS calibration sheet', () => {
     const { source } = await renderWithFixtures(<CalibrationSheet />);
     await screen.findByText(/0 of 3/);
     await addReadings(source, [2900]);
-    expect(await screen.findByText(/1 of 3 · about 2 min/, {}, WAIT)).toBeTruthy();
+    expect(await screen.findByText(/1 of 3, about 2 min/, {}, WAIT)).toBeTruthy();
   });
 
   it('blocks saving a pair the server would reject', async () => {

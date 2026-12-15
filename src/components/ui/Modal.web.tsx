@@ -6,11 +6,11 @@ import { colors, radius, typography } from '@/theme';
 import { Button } from './Button';
 import { scrim } from './color';
 import { MODAL_WIDTH, type ModalCardProps, type ModalProps } from './Modal.types';
+import { useReturnFocusToOpener } from './openerFocus';
 
 export { MODAL_WIDTH } from './Modal.types';
 export type { ModalAction, ModalCardProps, ModalProps } from './Modal.types';
 
-/** Dialog surface (Figma Desktop/Modal) without the overlay. */
 export function ModalCard({ title, subtitle, children, cancel, confirm, style, testID }: ModalCardProps) {
   return (
     <View testID={testID} style={[styles.card, style]}>
@@ -31,13 +31,10 @@ export function ModalCard({ title, subtitle, children, cancel, confirm, style, t
   );
 }
 
-/** Backdrop DOM events; View's types omit them, but React Native Web passes them through. */
 type BackdropEvent = { target: unknown; currentTarget: unknown };
 
-/** Centred dialog over a 40 % text/primary scrim. */
 export function Modal({ visible, onDismiss, ...card }: ModalProps) {
-  // Both the press and the release must be on the scrim: a drag from the dialog that ends on the
-  // scrim fires a click on the backdrop too, and must not close it.
+  const returnFocus = useReturnFocusToOpener(visible);
   const pressedOnScrim = useRef(false);
   const backdropHandlers = {
     onPointerDown: (e: BackdropEvent) => {
@@ -50,14 +47,9 @@ export function Modal({ visible, onDismiss, ...card }: ModalProps) {
     },
   } as object;
   return (
-    // React Native Web's modal only traps focus and handles Escape once its own fade ends, so a Tab
-    // pressed during the fade left the dialog. The modal opens unanimated and the overlay fades in.
-    <RNModal transparent visible={visible} animationType="none" onRequestClose={onDismiss}>
+    <RNModal transparent visible={visible} animationType="none" onRequestClose={onDismiss} onDismiss={returnFocus}>
       <View accessibilityViewIsModal onAccessibilityEscape={onDismiss} style={styles.overlay}>
         <ScrollView style={styles.scrollView} contentContainerStyle={styles.scroll}>
-          {/* A plain View, not a Pressable: the focus trap focuses the first element that accepts
-              focus() (any tabindex), and a focused backdrop showed no ring. React Native Web
-              forwards the DOM click, so only a click on the scrim itself closes the dialog. */}
           <View
             testID={card.testID && `${card.testID}-backdrop`}
             {...backdropHandlers}

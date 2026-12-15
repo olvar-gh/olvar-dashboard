@@ -16,7 +16,6 @@ export type RangeTrackProps = {
 const TRACK_H = 4;
 const HANDLE = 12;
 
-/** Read-only care-target slider (Figma Range slider): scale, ideal range, handles and the current reading. */
 export function RangeTrack({ cfg, range, current, style, testID }: RangeTrackProps) {
   const { min, max } = scaleFor(cfg, range);
   const at = (v: number) => Math.min(1, Math.max(0, (v - min) / (max - min))) * 100;

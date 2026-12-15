@@ -1,13 +1,4 @@
 #!/usr/bin/env bash
-# Pins olvar-gateway's generated types into src/data/database.types.ts.
-#
-#   scripts/sync-types.sh <ref>          write the pinned copy from <ref> (tag, branch or commit)
-#   scripts/sync-types.sh --check <ref>  exit 1 if the pinned copy differs from <ref> (CI)
-#
-# Reads from a local checkout when GATEWAY_DIR (default ../olvar-gateway) has <ref>, otherwise
-# downloads the file from GitHub (GATEWAY_REPO, default olvar-gh/olvar-gateway,
-# https://github.com/olvar-gh/olvar-gateway). The anonymous download needs no login; if it fails
-# (for example while the repo is still private), it falls back to an authenticated `gh api` request.
 set -euo pipefail
 
 check=0
@@ -32,9 +23,8 @@ fetch() {
   fi
 }
 
-body="$(fetch)"
-expected="$(printf '// Synced from %s@%s:%s by scripts/sync-types.sh. Do not edit.\n\n%s\n' \
-  "$gateway_repo" "$ref" "$src_path" "$body")"
+body="$(fetch | sed 's/[[:blank:]]*$//')"
+expected="$(printf "export type GatewayRevision = '%s'\n%s\n" "$ref" "$body")"
 
 if [[ $check -eq 1 ]]; then
   if [[ "$expected" != "$(cat "$target")" ]]; then

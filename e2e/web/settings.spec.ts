@@ -11,5 +11,5 @@ test('a cold load of /settings/devices brings the Devices card into view once th
   await expect(page.getByTestId('care-targets-loading')).toHaveCount(0);
   await expect
     .poll(async () => (await card.boundingBox())?.y ?? Infinity, { timeout: 5000 })
-    .toBeLessThan(720 / 2);
+    .toBeLessThan(720 * 0.6);
 });

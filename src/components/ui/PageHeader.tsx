@@ -7,10 +7,6 @@ import type { PageHeaderProps } from './PageHeader.types';
 
 export type { PageHeaderDateNav, PageHeaderProps } from './PageHeader.types';
 
-/**
- * On iOS the page header is the native large-title header (see NavBar): date navigation and the
- * account button become toolbar buttons; the subtitle, date and page actions sit under the title.
- */
 export function PageHeader({ title, subtitle, actions, dateNav, avatar, onAvatarPress }: PageHeaderProps) {
   const toolbar: NavBarAction[] = [];
   if (dateNav) {
@@ -21,7 +17,7 @@ export function PageHeader({ title, subtitle, actions, dateNav, avatar, onAvatar
   }
   if (avatar) toolbar.push({ label: 'Account', sf: 'person.crop.circle', icon: 'user', onPress: onAvatarPress });
 
-  const meta = [subtitle, dateNav?.label].filter(Boolean).join(' · ');
+  const meta = [subtitle, dateNav?.label].filter(Boolean).join(', ');
   return (
     <>
       <NavBar title={title} actions={toolbar} />

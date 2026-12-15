@@ -8,19 +8,19 @@ import type { ListRowProps } from './ListRow.types';
 export type { ListRowProps, ListRowStatus } from './ListRow.types';
 export { IosListRow, type IosListAccessory, type IosListRowProps } from './IosListRow';
 
-/** Desktop list row for devices and settings (Figma Desktop/List row). */
-export function ListRow({ title, subtitle, icon = 'leaf', status, action, divider = false, onPress, style, testID }: ListRowProps) {
+export function ListRow({ title, subtitle, icon = 'leaf', status, action, divider = false, wrap = false, onPress, style, testID }: ListRowProps) {
+  const lines = wrap ? undefined : 1;
   const content = (
     <>
       <View style={styles.iconChip}>
         <Icon name={icon} size={18} color={colors.text.secondary} />
       </View>
       <View style={styles.text}>
-        <Text numberOfLines={1} style={styles.title}>
+        <Text numberOfLines={lines} style={styles.title}>
           {title}
         </Text>
         {subtitle ? (
-          <Text numberOfLines={1} style={styles.subtitle}>
+          <Text numberOfLines={lines} style={styles.subtitle}>
             {subtitle}
           </Text>
         ) : null}

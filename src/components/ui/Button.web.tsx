@@ -7,7 +7,6 @@ import type { ButtonProps, ButtonVariant } from './Button.types';
 
 export type { ButtonProps, ButtonSize, ButtonVariant } from './Button.types';
 
-/** Desktop button (Figma Desktop/Button). */
 export function Button({
   label,
   onPress,

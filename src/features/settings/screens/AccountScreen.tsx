@@ -2,18 +2,33 @@ import { useRouter } from 'expo-router';
 import { StyleSheet, Text, View } from 'react-native';
 
 import { PageScroll } from '@/components/shell';
-import { Button, Field, IosListRow, ListSection, NavBar, SelectField, SkeletonCard } from '@/components/ui';
+import { Button, confirmAlert, Field, IosListRow, ListSection, NavBar, SelectField, SkeletonCard } from '@/components/ui';
+import { useSignOutWithPush } from '@/features/notifications/usePushRegistration';
+import { useAgentPlant } from '@/features/shell';
 import { colors, iosColors, typography } from '@/theme';
 
+import { useSaving } from '../drafts';
 import { useAccountForm } from '../hooks';
 import { timeZoneLabel } from '../model';
 import { useBackIfFocused } from './useBackIfFocused';
 
-/** iPhone Edit Profile (Figma 147:1862): name, read-only email, time zone, Change Password, Save. */
 export function AccountScreen() {
   const router = useRouter();
   const back = useBackIfFocused();
   const a = useAccountForm();
+  const { name } = useAgentPlant();
+  const signOut = useSignOutWithPush();
+  const [signingOut, track] = useSaving('signout');
+  const [changingPassword] = useSaving('password');
+  const onSignOut = async () => {
+    const ok = await confirmAlert({
+      title: 'Sign out?',
+      message: 'You can sign in again with your email and password.',
+      confirmLabel: 'Sign Out',
+      destructive: true,
+    });
+    if (ok) await track(() => signOut.mutateAsync()).catch(() => {});
+  };
   const onSave = async () => {
     if (await a.save()) back();
   };
@@ -39,7 +54,7 @@ export function AccountScreen() {
               testID="account-timezone"
             />
           </ListSection>
-          <ListSection header="Security" footer="Your name appears in chat with Sparks.">
+          <ListSection header="Security" footer={`Your name appears in chat with ${name}.`}>
             <IosListRow
               label="Change Password"
               icon="lock"
@@ -52,6 +67,16 @@ export function AccountScreen() {
           <Button size="large" label="Save" onPress={() => void onSave()} disabled={!a.dirty} loading={a.saving} style={styles.save} testID="account-save" />
         </>
       )}
+      <Button
+        variant="destructive"
+        size="large"
+        label="Sign Out"
+        onPress={() => void onSignOut()}
+        loading={signingOut || signOut.isPending}
+        disabled={changingPassword}
+        style={styles.signOut}
+        testID="sign-out"
+      />
     </PageScroll>
   );
 }
@@ -70,4 +95,5 @@ const styles = StyleSheet.create({
   },
   avatarText: { ...typography.iosTitle1, color: iosColors.groupedBackgroundSecondary },
   save: { marginTop: 16 },
+  signOut: { marginTop: 24 },
 });

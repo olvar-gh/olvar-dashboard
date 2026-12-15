@@ -1,0 +1,83 @@
+import type { SFSymbol } from 'sf-symbols-typescript';
+
+import type { IconName, LegacyIconName, SemanticIconName } from './registry';
+
+export const CUSTOM_SPROUT = 'custom.sprout';
+
+export type SymbolName = SFSymbol | typeof CUSTOM_SPROUT;
+
+export const semanticSymbols: Record<SemanticIconName, SymbolName> = {
+  sparkle: 'sparkle',
+  water: 'drop',
+  'chevron-down': 'chevron.down',
+  'chevron-right': 'chevron.right',
+  back: 'chevron.left',
+  settings: 'gearshape',
+  plus: 'plus',
+  send: 'arrow.up',
+  check: 'checkmark',
+  clock: 'clock',
+  history: 'clock.arrow.circlepath',
+  close: 'xmark',
+  light: 'sun.max',
+  temperature: 'thermometer.medium',
+  humidity: 'humidity',
+  offline: 'wifi.slash',
+  wifi: 'wifi',
+  alert: 'exclamationmark.triangle',
+  move: 'arrow.right',
+  moon: 'moon',
+  chat: 'bubble.left',
+  bell: 'bell',
+  leaf: 'leaf',
+  target: 'target',
+  spot: 'mappin.and.ellipse',
+  calendar: 'calendar',
+  person: 'person',
+  sliders: 'slider.horizontal.3',
+  lock: 'lock',
+  mail: 'envelope',
+  cpu: 'cpu',
+  sprout: CUSTOM_SPROUT,
+};
+
+export const legacySymbols: Record<LegacyIconName, SymbolName> = {
+  activity: 'waveform.path.ecg',
+  alert: 'exclamationmark.triangle',
+  arrow: 'arrow.up.right',
+  bell: 'bell',
+  calendar: 'calendar',
+  camera: 'camera',
+  chat: 'bubble.left',
+  check: 'checkmark',
+  chevDown: 'chevron.down',
+  chevLeft: 'chevron.left',
+  chevRight: 'chevron.right',
+  clock: 'clock',
+  cpu: 'cpu',
+  droplet: 'drop',
+  droplets: 'humidity',
+  gear: 'gearshape',
+  home: 'house',
+  info: 'info.circle',
+  leaf: 'leaf',
+  lock: 'lock',
+  mail: 'envelope',
+  plus: 'plus',
+  refresh: 'arrow.clockwise',
+  search: 'magnifyingglass',
+  settings: 'gearshape',
+  sliders: 'slider.horizontal.3',
+  sparkle: 'sparkle',
+  sprout: CUSTOM_SPROUT,
+  sun: 'sun.max',
+  target: 'target',
+  thermo: 'thermometer.medium',
+  trash: 'trash',
+  updown: 'chevron.up.chevron.down',
+  user: 'person',
+  wifi: 'wifi',
+  wifiOff: 'wifi.slash',
+};
+
+export const sfSymbols: Record<IconName, SymbolName> = { ...legacySymbols, ...semanticSymbols };

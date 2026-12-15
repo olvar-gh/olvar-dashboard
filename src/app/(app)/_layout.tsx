@@ -1,20 +1,22 @@
-import { Redirect, usePathname } from 'expo-router';
+import { Redirect, useGlobalSearchParams, usePathname } from 'expo-router';
 
-import { AppShell, hrefs } from '@/components/shell';
+import { hrefs, signInReturnPath } from '@/components/shell';
 import { usePlant, useSession } from '@/data';
+import { NoPlantScreen } from '@/features/onboarding';
+import { AgentShell } from '@/features/shell/AgentShell';
 
-// Deep links to Settings or calibration open over the tabs, so Back works and calibration stays a
-// sheet (a native stack shows its first screen as a plain card).
-export const unstable_settings = { anchor: '(tabs)' };
+export const unstable_settings = { anchor: 'index' };
 
-/** Session gate: signed-out visitors go to sign in and come back to the page they asked for. */
 export default function AppLayout() {
   const { session, isLoading } = useSession();
   const pathname = usePathname();
+  const params = useGlobalSearchParams();
   const plant = usePlant();
   if (isLoading) return null;
   if (!session) {
-    return <Redirect href={{ pathname: hrefs.signIn, params: pathname === hrefs.home ? {} : { next: pathname } }} />;
+    const next = signInReturnPath(pathname, params);
+    return <Redirect href={{ pathname: hrefs.signIn, params: next ? { next } : {} }} />;
   }
-  return <AppShell noPlant={plant.data === null} />;
+  if (plant.data === null) return <NoPlantScreen />;
+  return <AgentShell />;
 }

@@ -4,10 +4,6 @@ import { iosGroupedBackground } from '@/components/ui/color';
 
 export type PageScrollProps = Omit<ScrollViewProps, 'contentInsetAdjustmentBehavior'>;
 
-/**
- * Screen container. On iOS: the scroll view under the native large-title header and tab bar, on
- * the grouped background with the 16 pt margins of the iPhone frames.
- */
 export function PageScroll({ style, contentContainerStyle, children, ...rest }: PageScrollProps) {
   return (
     <ScrollView

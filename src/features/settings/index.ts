@@ -1,7 +1,11 @@
 export { AccountScreen } from './screens/AccountScreen';
 export { CareTargetsScreen } from './screens/CareTargetsScreen';
+export { CheckInsScreen } from './screens/CheckInsScreen';
 export { DevicesScreen } from './screens/DevicesScreen';
+export { NotificationsScreen } from './screens/NotificationsScreen';
 export { PasswordScreen } from './screens/PasswordScreen';
 export { PlantProfileScreen } from './screens/PlantProfileScreen';
 export { SettingsHome } from './screens/SettingsHome';
 export { TimeZoneScreen } from './screens/TimeZoneScreen';
+export { useNotificationPermission } from './useNotificationPermission';
+export type { NotificationPermission, NotificationPermissionState } from './agentSettings';

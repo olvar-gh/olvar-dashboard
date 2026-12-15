@@ -8,7 +8,7 @@ export default function NotFoundScreen() {
       <View style={styles.container}>
         <Text style={styles.title}>This page doesn’t exist.</Text>
         <Link href="/" style={styles.link}>
-          Go to Home
+          Go to your plant
         </Link>
       </View>
     </>

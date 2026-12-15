@@ -124,6 +124,7 @@ describe('checkWebExport', () => {
     fs.writeFileSync(path.join(dir, '_headers'), '/*\n  X-Frame-Options: DENY\n');
     fs.mkdirSync(path.join(dir, '_expo/static/js/web'), { recursive: true });
     fs.writeFileSync(path.join(dir, '_expo/static/js/web/index-abc.js'), 'const k="sb_publishable_abc";');
+    fs.writeFileSync(path.join(dir, 'sw.js'), "self.addEventListener('push', show);\nself.addEventListener('notificationclick', open);\n");
   });
 
   afterEach(() => fs.rmSync(dir, { recursive: true, force: true }));
@@ -161,12 +162,58 @@ describe('checkWebExport', () => {
     ]);
   });
 
+  it.each([
+    ['a JS style object', 'const s={backdropFilter:"blur(12px) saturate(180%)"};', '_expo/static/js/web/index-abc.js'],
+    ['a CSS rule', '.r-1{-webkit-backdrop-filter:saturate(1.8);}', '_expo/static/css/web-abc.css'],
+    ['a CSS filter blur', '.r-2{filter:blur(4px);}', '_expo/static/css/web-def.css'],
+  ])('rejects glass or blur in %s anywhere in the export', (_label, text, file) => {
+    fs.mkdirSync(path.dirname(path.join(dir, file)), { recursive: true });
+    fs.writeFileSync(path.join(dir, file), text);
+    expect(checkWebExport(dir)).toEqual([
+      `${path.join(file)} contains a blur or backdrop-filter style; web surfaces are flat`,
+    ]);
+  });
+
+  it('allows the react-native-web style name table that only names backdropFilter', () => {
+    fs.writeFileSync(path.join(dir, '_expo/static/js/web/index-abc.js'), 'var n={backdropFilter:!0,filter:!0};');
+    expect(checkWebExport(dir)).toEqual([]);
+  });
+
   it('reports missing files', () => {
     fs.rmSync(path.join(dir, 'index.html'));
     fs.rmSync(path.join(dir, '_headers'));
+    fs.rmSync(path.join(dir, 'sw.js'));
     expect(checkWebExport(dir)).toEqual([
       'index.html is missing',
       '_headers is missing (public/_headers was not copied)',
+      'sw.js is missing (public/sw.js was not copied)',
+    ]);
+  });
+
+  it('rejects a service worker that does not handle pushes and notification clicks', () => {
+    fs.writeFileSync(path.join(dir, 'sw.js'), "self.addEventListener('install', skip);\n");
+    expect(checkWebExport(dir)).toEqual(['sw.js does not handle the push event', 'sw.js does not handle the notificationclick event']);
+  });
+
+  it.each(['-----BEGIN PRIVATE KEY-----', 'VAPID_PRIVATE_KEY', 'APNS_PRIVATE_KEY'])('rejects a bundle that contains %s', (text) => {
+    fs.writeFileSync(path.join(dir, '_expo/static/js/web/index-abc.js'), `const k="${text}";`);
+    expect(checkWebExport(dir)).toEqual([
+      `${path.join('_expo/static/js/web/index-abc.js')} contains a private key or its variable name`,
+    ]);
+  });
+});
+
+describe('checkBuildEnv and the VAPID public key', () => {
+  const publicKey = Buffer.concat([Buffer.from([4]), Buffer.alloc(64, 7)]).toString('base64url');
+
+  it('accepts a 65-byte uncompressed P-256 public key', () => {
+    expect(checkBuildEnv({ EXPO_PUBLIC_DATA_SOURCE: 'fixtures', EXPO_PUBLIC_VAPID_PUBLIC_KEY: publicKey })).toEqual([]);
+  });
+
+  it('rejects a 32-byte private key put in the public variable', () => {
+    const privateKey = Buffer.alloc(32, 9).toString('base64url');
+    expect(checkBuildEnv({ EXPO_PUBLIC_DATA_SOURCE: 'fixtures', EXPO_PUBLIC_VAPID_PUBLIC_KEY: privateKey })).toEqual([
+      'EXPO_PUBLIC_VAPID_PUBLIC_KEY is not a VAPID public key (65-byte P-256 point); never bundle the private key',
     ]);
   });
 });

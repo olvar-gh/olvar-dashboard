@@ -1,8 +1,6 @@
 import tsParser from '@typescript-eslint/parser';
 import { Linter } from 'eslint';
 
-// The lint half of the T6 rule "no element uses viewport-height sizing"; e2e/web/shell.spec.ts checks the page.
-// ESLint's own config loader needs ESM in Jest, so the rule is taken from eslint.config.js and run directly.
 const config: { files?: string[]; rules?: Linter.RulesRecord }[] = jest.requireActual('../../eslint.config.js');
 const rule = config.find((c) => c.files?.includes('src/**/*.{ts,tsx}'))!.rules!['no-restricted-syntax'];
 
