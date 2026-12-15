@@ -23,8 +23,8 @@ export function Fade({ edge, height, solid = 0.4, style }: FadeProps) {
       <Svg width="100%" height={height}>
         <Defs>
           <LinearGradient id={id} x1="0" y1="0" x2="0" y2="1">
-            {stops.map(([offset, opacity]) => (
-              <Stop key={offset} offset={offset} stopColor={colors.bg.canvas} stopOpacity={opacity} />
+            {stops.map(([offset, opacity], index) => (
+              <Stop key={index} offset={offset} stopColor={colors.bg.canvas} stopOpacity={opacity} />
             ))}
           </LinearGradient>
         </Defs>

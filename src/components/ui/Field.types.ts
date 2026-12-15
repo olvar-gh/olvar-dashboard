@@ -15,5 +15,6 @@ export type FieldProps = Common & Omit<TextInputProps, 'style'> & { ref?: Ref<Te
 export type SelectFieldProps = Common & {
   value?: string;
   placeholder?: string;
+  disabled?: boolean;
   onPress?: () => void;
 };

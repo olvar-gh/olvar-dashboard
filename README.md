@@ -86,7 +86,10 @@ You need Node 24 (see [`.node-version`](.node-version)). The demo data path need
    npm run web
    ```
 
-   Add a scenario to the URL to see other states, for example `/?scenario=thirsty`, `offline` or `empty`.
+   To try onboarding, open [the empty scenario](http://localhost:8081/?scenario=empty) first in a fresh private
+   browser window. Meet Sparks and choose **Say hello to Sparks** to start a conversation with suggested replies.
+   Opening the default conversation first skips onboarding in that browser. Try `/?scenario=thirsty` or
+   `/?scenario=offline` to see how the plant responds to changes.
 
 **Real data.** Run [olvar-gateway](https://github.com/olvar-gh/olvar-gateway) (its local Supabase stack works),
 set `EXPO_PUBLIC_DATA_SOURCE=supabase` with the project URL and publishable key in `.env.local`, restart, and

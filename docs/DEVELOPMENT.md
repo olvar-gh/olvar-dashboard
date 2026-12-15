@@ -46,14 +46,20 @@ The scenario switch exists only with fixtures, never with Supabase.
    ```bash
    supabase start
    supabase db reset --local
-   supabase functions serve
    supabase status -o env
    ```
 
-2. In `.env.local` set `EXPO_PUBLIC_DATA_SOURCE=supabase`, `EXPO_PUBLIC_SUPABASE_URL=http://127.0.0.1:54321` and
-   the `PUBLISHABLE_KEY` printed by `supabase status`.
-3. Run `npm run web` and sign in with the seed owner `dev@olvar.local` (its password is in the gateway's
-   `supabase/seed.sql`).
+2. In a separate terminal, run the Edge Functions from the same olvar-gateway checkout and leave them running.
+
+   ```bash
+   supabase functions serve
+   ```
+
+3. In the dashboard's `.env.local`, set `EXPO_PUBLIC_DATA_SOURCE=supabase` and
+   `EXPO_PUBLIC_SUPABASE_URL=http://127.0.0.1:54321`. Copy the `PUBLISHABLE_KEY` value from step 1 into
+   `EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY`.
+4. From the dashboard checkout, run `npm run web` and sign in as the seed owner `dev@olvar.local`.
+   The password is in the gateway's `supabase/seed.sql`.
 
 Without an Anthropic key the functions answer with the gateway's deterministic texts; without APNs or VAPID
 secrets the gateway skips push and the app still shows new messages and in-app banners.

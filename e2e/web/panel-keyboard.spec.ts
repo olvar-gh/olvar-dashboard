@@ -387,6 +387,23 @@ test.describe('Profile views and the time zone picker, keyboard only', () => {
     await backOnTimeZone(page);
   }
 
+  test('Time zone stays out of the tab order while a name change is saving', async ({ page }) => {
+    await openProfileEditor(page, { profileSaveDelay: '3000' });
+    await tabUntil(page, (stop) => stop.testId === 'profile-edit-name', 'Name', true);
+    await page.keyboard.press('End');
+    await page.keyboard.type('y');
+    await tabUntil(page, (stop) => stop.testId === 'profile-edit-save', 'Save');
+    await page.keyboard.press('Enter');
+    await expect(page.getByTestId('profile-edit-save')).toBeDisabled();
+    const zone = page.getByTestId('profile-edit-timezone');
+    await expect(zone).toBeDisabled();
+    const stops = await tabCycle(page, false);
+    expect(stops.map((stop) => stop.label)).not.toContain('Time zone');
+    await expect(zone).toBeDisabled();
+    await expect(page.getByTestId('profile-edit-form')).toHaveCount(0);
+    await expect(page.getByRole('dialog', { name: 'Sparksy' })).toBeVisible();
+  });
+
   for (const delay of [150, 350, 450]) {
     for (const field of ['name', 'time zone']) {
       for (const outcome of ['success', 'failure']) {
@@ -405,6 +422,7 @@ test.describe('Profile views and the time zone picker, keyboard only', () => {
           await expect(save).toBeDisabled();
           if (outcome === 'failure') {
             await expect(page.getByTestId('profile-edit-error')).toBeVisible();
+            await expect(page.getByTestId('profile-edit-timezone')).toBeEnabled();
             await expect(save).toBeEnabled();
             await expect(save).toBeFocused();
           } else {

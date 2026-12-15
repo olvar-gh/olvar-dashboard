@@ -44,6 +44,7 @@ export function EditPlantForm({ onDone }: { onDone: () => void }) {
         value={f.timeZone ? timeZoneLabel(f.timeZone) : undefined}
         placeholder="Choose a time zone"
         hint="From today, check-ins, quiet hours and care days follow this zone. Past days stay as recorded."
+        disabled={f.saving}
         onPress={() => setPicking(true)}
         testID="profile-edit-timezone"
       />
