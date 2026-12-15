@@ -406,9 +406,13 @@ test.describe('Profile views and the time zone picker, keyboard only', () => {
 
   for (const delay of [150, 350, 450]) {
     for (const field of ['name', 'time zone']) {
-      for (const outcome of ['success', 'failure']) {
-        test(`delayed Save: ${field}, ${delay} ms, ${outcome}`, async ({ page }) => {
-          await openProfileEditor(page, { profileSaveDelay: String(delay), profileSaveError: outcome === 'failure' ? '1' : '0' });
+      for (const outcome of ['success', 'failure', 'failure in a short viewport']) {
+        test(`delayed Save: ${field}, ${delay} ms, ${outcome}`, async ({ page, viewport }) => {
+          if (outcome === 'failure in a short viewport' && viewport) {
+            await page.setViewportSize({ width: viewport.width, height: viewport.width === 402 ? 500 : 420 });
+          }
+          const failed = outcome !== 'success';
+          await openProfileEditor(page, { profileSaveDelay: String(delay), profileSaveError: failed ? '1' : '0' });
           if (field === 'name') {
             await tabUntil(page, (stop) => stop.testId === 'profile-edit-name', 'Name', true);
             await page.keyboard.press('End');
@@ -420,11 +424,12 @@ test.describe('Profile views and the time zone picker, keyboard only', () => {
           await page.keyboard.press('Enter');
           const save = page.getByTestId('profile-edit-save');
           await expect(save).toBeDisabled();
-          if (outcome === 'failure') {
+          if (failed) {
             await expect(page.getByTestId('profile-edit-error')).toBeVisible();
             await expect(page.getByTestId('profile-edit-timezone')).toBeEnabled();
             await expect(save).toBeEnabled();
             await expect(save).toBeFocused();
+            await expect(save).toBeInViewport({ ratio: 1 });
           } else {
             await expect(page.getByTestId('profile-edit-form')).toHaveCount(0);
             await expect.poll(() => active(page)).toMatchObject({

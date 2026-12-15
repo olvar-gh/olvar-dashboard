@@ -1,6 +1,14 @@
 import { focusLeftRemovedView, keepFocusInPanelViews, liveViewHeading } from '../focusRecovery';
 
-type Node = { name: string; isConnected: boolean; disabled?: boolean; inert?: boolean; focus: jest.Mock; closest: (selector: string) => unknown };
+type Node = {
+  name: string;
+  isConnected: boolean;
+  disabled?: boolean;
+  inert?: boolean;
+  focus: jest.Mock;
+  scrollIntoView: jest.Mock;
+  closest: (selector: string) => unknown;
+};
 
 function node(name: string, doc: { activeElement: unknown }, inert = false): Node {
   const el: Node = {
@@ -10,6 +18,7 @@ function node(name: string, doc: { activeElement: unknown }, inert = false): Nod
     focus: jest.fn(() => {
       doc.activeElement = el;
     }),
+    scrollIntoView: jest.fn(),
     closest: (selector: string) => (el.inert && selector.includes('[inert]') ? el : null),
   };
   return el;
@@ -91,12 +100,14 @@ describe('keepFocusInPanelViews', () => {
     return { ...h, save };
   }
 
-  it('returns to a disabled control when it becomes available in the same view', () => {
+  it('returns focus and reveals the control when it becomes available in the same view', () => {
     const h = saving();
     h.mutate();
+    expect(h.save.scrollIntoView).not.toHaveBeenCalled();
     h.save.disabled = false;
     h.mutate();
     expect(h.doc.activeElement).toBe(h.save);
+    expect(h.save.scrollIntoView).toHaveBeenCalledTimes(1);
   });
 
   it('uses the new heading when the view changes during a save', () => {
@@ -107,6 +118,7 @@ describe('keepFocusInPanelViews', () => {
     h.remove(h.title);
     h.mutate();
     expect(h.doc.activeElement).toBe(profile);
+    expect(h.save.scrollIntoView).not.toHaveBeenCalled();
   });
 
   it('does not reclaim focus after the user moves on during a save', () => {
@@ -116,6 +128,7 @@ describe('keepFocusInPanelViews', () => {
     h.save.disabled = false;
     h.mutate();
     expect(h.doc.activeElement).toBe(close);
+    expect(h.save.scrollIntoView).not.toHaveBeenCalled();
   });
 
   it('moves focus to the panel heading when the focused control is swapped out with its view', () => {

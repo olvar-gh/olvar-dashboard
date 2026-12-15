@@ -54,7 +54,8 @@ Agent space: the plant becomes an agent you talk to. Needs olvar-gateway v0.2.0 
 
 ### Fixed
 
-- After a slow web profile save, keyboard focus lands on the profile heading on success or returns to Save on failure.
+- After a slow web profile save, keyboard focus lands on the profile heading on success. On failure, the panel
+  scrolls Save into view and returns focus to it.
 
 ### Removed
 

@@ -48,7 +48,7 @@ flowchart LR
   gw -- "HTTPS" --> sb["Supabase<br/>Postgres and Edge Functions"]
   sb <--> ai["Claude"]
   sb <--> app["Web and iOS app<br/>olvar-dashboard"]
-  classDef current stroke-width:4px,font-weight:bold
+  classDef current stroke-width:4px
   class app current
 ```
 

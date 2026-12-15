@@ -1,6 +1,11 @@
 import { focusFirst } from './focusTrap';
 
-type TrackedElement = { isConnected?: boolean; disabled?: boolean; getAttribute?(name: string): string | null };
+type TrackedElement = {
+  isConnected?: boolean;
+  disabled?: boolean;
+  getAttribute?(name: string): string | null;
+  scrollIntoView?(options: ScrollIntoViewOptions): void;
+};
 
 function disabled(el: TrackedElement): boolean {
   return el.disabled === true || el.getAttribute?.('aria-disabled') === 'true';
@@ -58,6 +63,7 @@ export function keepFocusInPanelViews(panel: PanelNode, titleId: string, env: Wa
         if (disabled(control)) return;
         pending = null;
         focusFirst(control, current);
+        control.scrollIntoView?.({ block: 'center', inline: 'nearest' });
         return;
       }
       pending = null;
