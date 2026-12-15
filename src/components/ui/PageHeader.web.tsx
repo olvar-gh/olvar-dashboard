@@ -7,7 +7,6 @@ import type { PageHeaderProps } from './PageHeader.types';
 
 export type { PageHeaderDateNav, PageHeaderProps } from './PageHeader.types';
 
-/** Desktop page header: Fraunces title, subtitle, controls (Figma Desktop/Page header). */
 export function PageHeader({ title, subtitle, actions, dateNav, avatar, onAvatarPress }: PageHeaderProps) {
   return (
     <View style={styles.root}>

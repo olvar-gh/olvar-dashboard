@@ -2,11 +2,7 @@ import { screen, waitFor } from 'expo-router/testing-library';
 
 import { renderApp } from '@/components/shell/testing/render-app';
 
-// Renders the real src/app route tree, so each URL from PLAN §5.3 must resolve inside the shell.
-const routes: [url: string, title: string, testID?: string][] = [
-  ['/sensors', 'Sensors'],
-  ['/timeline', 'Timeline'],
-  ['/chat', 'Chat'],
+const settingsRoutes: [url: string, title: string, testID: string][] = [
   ['/settings', 'Care targets', 'settings-home'],
   ['/settings/plant', 'Location', 'settings-plant-screen'],
   ['/settings/care-targets', 'Use preset', 'care-targets-screen'],
@@ -14,10 +10,18 @@ const routes: [url: string, title: string, testID?: string][] = [
   ['/settings/account', 'Change Password', 'account-screen'],
   ['/settings/password', 'Update Password', 'password-screen'],
   ['/settings/timezone', 'Asia/Seoul (GMT+9)', 'timezone-screen'],
+  ['/settings/check-ins', 'Check-ins and quiet hours', 'check-ins-screen'],
+  ['/settings/notifications', 'Notifications', 'notifications-screen'],
 ];
 
-// A built screen puts its title in the native header, which Jest does not draw, so it is found by testID.
-const screenTestIds: Record<string, string> = { '/sensors': 'sensors-screen' };
+const panelRoutes: [url: string, testID: string][] = [
+  ['/mood', 'mood-panel'],
+  ['/care', 'care-panel'],
+  ['/log-care', 'log-care-panel'],
+  ['/insight', 'insight-panel'],
+  ['/pairing', 'pairing-panel'],
+  ['/profile', 'profile-panel'],
+];
 
 type JsonNode = { type: string; props: Record<string, unknown>; children: (JsonNode | string)[] | null };
 
@@ -30,21 +34,38 @@ function hasHeaderTitle(node: unknown, title: string): boolean {
 }
 
 describe('route skeleton', () => {
-  it('resolves / to Home inside the shell', async () => {
+  it('resolves / to the conversation inside the agent shell', async () => {
     const app = await renderApp('/');
     expect(app.getPathname()).toBe('/');
-    expect(await screen.findByTestId('home-screen')).toBeTruthy();
+    expect(await screen.findByTestId('agent-home')).toBeTruthy();
+    expect(await screen.findByTestId('conversation-screen')).toBeTruthy();
+    expect(screen.getByTestId('chat-header')).toBeTruthy();
+    expect(screen.getByTestId('widget-pills')).toBeTruthy();
   });
 
-  it.each(routes)('resolves %s inside the shell', async (url, title, testID: string | RegExp = /^(home-screen|screen-placeholder)$/) => {
-    const screenTestId = screenTestIds[url];
+  it.each(['/sensors', '/timeline'])('no longer has the v0.1.0 tab %s', async (url) => {
+    await renderApp(url);
+    expect(await screen.findByText('This page doesn’t exist.')).toBeTruthy();
+  });
+
+  it('sends the chat deep link to the conversation', async () => {
+    const app = await renderApp('/chat');
+    await waitFor(() => expect(app.getPathname()).toBe('/'));
+    expect(await screen.findByTestId('agent-home')).toBeTruthy();
+  });
+
+  it.each(panelRoutes)('resolves %s to its panel over the conversation', async (url, testID) => {
     const app = await renderApp(url);
     expect(app.getPathname()).toBe(url);
-    // Native tabs keep every tab mounted, so Home renders under the tabs; a built settings page by its testID.
     expect((await screen.findAllByTestId(testID)).length).toBeGreaterThan(0);
-    if (screenTestId) expect(await screen.findByTestId(screenTestId)).toBeTruthy();
-    // A built iOS screen puts its title in the native header config instead of a Text.
-    else await waitFor(() => expect(screen.queryAllByText(title).length > 0 || hasHeaderTitle(screen.toJSON(), title)).toBe(true));
+    expect((await screen.findAllByTestId('agent-home', { includeHiddenElements: true })).length).toBeGreaterThan(0);
+  });
+
+  it.each(settingsRoutes)('resolves %s inside the settings stack', async (url, title, testID) => {
+    const app = await renderApp(url);
+    expect(app.getPathname()).toBe(url);
+    expect((await screen.findAllByTestId(testID)).length).toBeGreaterThan(0);
+    await waitFor(() => expect(screen.queryAllByText(title).length > 0 || hasHeaderTitle(screen.toJSON(), title)).toBe(true));
   });
 
   it('resolves /calibrate to the calibration sheet', async () => {
@@ -59,9 +80,13 @@ describe('route skeleton', () => {
     expect(await screen.findByTestId('sign-in')).toBeTruthy();
   });
 
-  it('resolves the gallery', async () => {
-    await renderApp('/gallery');
-    expect(await screen.findByTestId('gallery')).toBeTruthy();
+  it.each([
+    ['/gallery', 'gallery'],
+    ['/agent-gallery', 'agent-gallery-scroll'],
+    ['/scenarios', 'scenarios'],
+  ])('resolves the dev page %s', async (url, testID) => {
+    await renderApp(url);
+    expect(await screen.findByTestId(testID)).toBeTruthy();
   });
 
   it('shows the not-found screen for unknown paths', async () => {

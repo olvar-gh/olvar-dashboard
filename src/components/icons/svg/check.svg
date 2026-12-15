@@ -1,5 +1,5 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="17" height="17" viewBox="0 0 17 17" fill="none">
-<g>
-<path d="M14.1666 4.25L6.37492 12.0417L2.83325 8.5" stroke="#646A5C" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" />
+<svg preserveAspectRatio="none" overflow="visible" style="display: block;" width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+<g id="checkmark">
+<path id="checkmark_2" d="M10.0715 20.0465C10.5655 20.0465 10.9265 19.8375 11.1925 19.4385L19.9135 5.8535C20.1225 5.5495 20.1985 5.2835 20.1985 5.0365C20.1985 4.4095 19.7425 3.9535 19.0965 3.9535C18.6405 3.9535 18.3745 4.1055 18.0895 4.5425L10.0335 17.3485L5.8915 12.0095C5.6065 11.6485 5.3215 11.4965 4.9225 11.4965C4.2765 11.4965 3.8015 11.9715 3.8015 12.5985C3.8015 12.8835 3.8965 13.1685 4.1435 13.4345L8.9315 19.4575C9.2735 19.8565 9.6155 20.0465 10.0715 20.0465Z" fill="#646A5C"/>
 </g>
 </svg>

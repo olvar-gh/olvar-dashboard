@@ -1,9 +1,5 @@
 import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from 'react';
 
-// Unsaved Settings edits on web. Each Settings section is its own route, so moving between them
-// remounts the cards; keeping drafts here lets an edit survive that. They are dropped when the
-// owner leaves Settings altogether.
-
 const drafts = new Map<string, unknown>();
 const listeners = new Set<() => void>();
 
@@ -24,11 +20,6 @@ export function clearDrafts() {
   emit();
 }
 
-/**
- * A draft value: kept in the shared store under `key` when `keep` is set (web Settings), else
- * local state that ends with the screen (iOS: going back discards the edit). The getter reads the
- * latest value, so a save that resolves later can tell whether the owner kept typing.
- */
 export function useDraft<T>(key: string, keep: boolean, initial: T): [T, (value: T) => void, () => T] {
   const [local, setLocal] = useState<T>(initial);
   const latest = useRef(initial);
@@ -57,16 +48,10 @@ export function useDraft<T>(key: string, keep: boolean, initial: T): [T, (value:
 
 const saving = new Set<string>();
 
-/** Whether a save of `form` is in flight, from any mount of it. */
 export function isSaving(form: string): boolean {
   return saving.has(form);
 }
 
-/**
- * Tracks a form's in-flight save outside the component, so a screen that remounts mid-save (another
- * Settings section and back, or a pushed route re-entered) still sees it and cannot start a second,
- * older-or-newer write to the same fields.
- */
 export function useSaving(form: string): [boolean, <R>(run: () => Promise<R>) => Promise<R>] {
   const busy = useSyncExternalStore(
     subscribe,
@@ -89,15 +74,10 @@ export function useSaving(form: string): [boolean, <R>(run: () => Promise<R>) =>
   return [busy, track];
 }
 
-/** Paths that count as staying in Settings: its sections and the calibration overlay over them. */
 export function isSettingsPath(pathname: string): boolean {
   return /^\/(settings|calibrate)(\/|$)/.test(pathname);
 }
 
-/**
- * Marks a web Settings page. Switching sections unmounts one page and mounts the next, possibly a
- * moment later, so drafts are dropped only once the URL has left Settings.
- */
 export function useDraftScope() {
   useEffect(
     () => () => {

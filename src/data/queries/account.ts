@@ -3,7 +3,6 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useDataSource } from '../context';
 import { keys } from '../keys';
 
-/** The signed-in owner, null when signed out, undefined while the stored session loads. */
 export function useSession() {
   const source = useDataSource();
   const query = useQuery({ queryKey: keys.session, queryFn: () => source.auth.getSession(), staleTime: Infinity });
@@ -23,7 +22,6 @@ export function useSignOut() {
   const source = useDataSource();
   const qc = useQueryClient();
   return useMutation({
-    // Signing out of this device only clears the local session, so it must not wait for the network.
     networkMode: 'always',
     mutationFn: () => source.auth.signOut(),
     onSuccess: () => {

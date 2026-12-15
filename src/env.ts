@@ -26,7 +26,6 @@ const schema = z
 type RawEnv = Record<string, string | undefined>;
 
 export function parseEnv(raw: RawEnv): Env {
-  // Empty strings (e.g. an unfilled .env line) count as unset.
   const cleaned = Object.fromEntries(Object.entries(raw).filter(([, v]) => v !== undefined && v !== ''));
   const result = schema.safeParse(cleaned);
   if (!result.success) {
@@ -43,7 +42,6 @@ export function parseEnv(raw: RawEnv): Env {
 
 let cached: Env | undefined;
 
-/** Validated app environment. Expo inlines EXPO_PUBLIC_* only for static `process.env.X` reads. */
 export function getEnv(): Env {
   cached ??= parseEnv({
     EXPO_PUBLIC_DATA_SOURCE: process.env.EXPO_PUBLIC_DATA_SOURCE,

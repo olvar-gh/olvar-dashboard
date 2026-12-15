@@ -71,6 +71,7 @@ exports[`gallery (iOS) matches the snapshot 1`] = `
             1,
           ]
         }
+        sheetBackgroundEffect="automatic"
         sheetCornerRadius={-1}
         sheetDefaultResizeAnimationEnabled={true}
         sheetElevation={24}
@@ -183,10 +184,23 @@ exports[`gallery (iOS) matches the snapshot 1`] = `
                   <Text>
                     Gallery
                   </Text>
-                   · 
-                  UI primitives and states · ios · tier compact · 750px
-                   · 
-                  Fri, Nov 6, 2026
+                  , UI primitives and states, ios, tier compact, 750px, Fri, Nov 6, 2026
+                </Text>
+                <Text
+                  href="/agent-gallery"
+                  onPress={[Function]}
+                  role="link"
+                  style={
+                    {
+                      "color": "#3b4630",
+                      "fontFamily": "Inter-SemiBold",
+                      "fontSize": 15,
+                      "letterSpacing": -0.23,
+                      "lineHeight": 20,
+                    }
+                  }
+                >
+                  Agent components and motion
                 </Text>
                 <View
                   style={
@@ -368,79 +382,30 @@ exports[`gallery (iOS) matches the snapshot 1`] = `
                         ]
                       }
                     >
-                      <RNSVGSvgView
+                      <ViewManagerAdapter_SymbolModule
                         accessible={false}
-                        align="xMidYMid"
-                        bbHeight={18}
-                        bbWidth={18}
-                        color="#3c3c4399"
-                        fill="none"
-                        focusable={false}
-                        height={18}
-                        meetOrSlice={0}
-                        minX={0}
-                        minY={0}
+                        animated={false}
+                        colors={[]}
+                        name="magnifyingglass"
+                        resizeMode="scaleAspectFit"
+                        size={18}
                         style={
                           [
                             {
-                              "backgroundColor": "transparent",
-                              "borderWidth": 0,
+                              "height": 18,
+                              "width": 18,
                             },
                             {
-                              "flex": 0,
                               "height": 18,
                               "width": 18,
                             },
                           ]
                         }
-                        vbHeight={16}
-                        vbWidth={16}
-                        width={18}
-                      >
-                        <RNSVGGroup
-                          fill={null}
-                          propList={
-                            [
-                              "fill",
-                            ]
-                          }
-                        >
-                          <RNSVGGroup
-                            fill={
-                              {
-                                "payload": 4278190080,
-                                "type": 0,
-                              }
-                            }
-                            propList={
-                              [
-                                "stroke",
-                                "strokeWidth",
-                                "strokeLinecap",
-                                "strokeLinejoin",
-                              ]
-                            }
-                            stroke={
-                              {
-                                "type": 2,
-                              }
-                            }
-                            strokeLinecap={1}
-                            strokeLinejoin={1}
-                            strokeWidth={1.8}
-                          >
-                            <RNSVGPath
-                              d="M7.333 12a4.667 4.667 0 1 0 0-9.333 4.667 4.667 0 0 0 0 9.333M13.333 13.333 11 11"
-                              fill={
-                                {
-                                  "payload": 4278190080,
-                                  "type": 0,
-                                }
-                              }
-                            />
-                          </RNSVGGroup>
-                        </RNSVGGroup>
-                      </RNSVGSvgView>
+                        tint={2570861635}
+                        tintColor="#3c3c4399"
+                        type="monochrome"
+                        weight="medium"
+                      />
                       <TextInput
                         accessibilityLabel="Search"
                         accessibilityRole="search"
@@ -1206,70 +1171,30 @@ exports[`gallery (iOS) matches the snapshot 1`] = `
                               ]
                             }
                           >
-                            <RNSVGSvgView
+                            <ViewManagerAdapter_SymbolModule
                               accessible={false}
-                              align="xMidYMid"
-                              bbHeight={17}
-                              bbWidth={17}
-                              color="#ffffff"
-                              fill="none"
-                              focusable={false}
-                              height={17}
-                              meetOrSlice={0}
-                              minX={0}
-                              minY={0}
+                              animated={false}
+                              colors={[]}
+                              name="slider.horizontal.3"
+                              resizeMode="scaleAspectFit"
+                              size={17}
                               style={
                                 [
                                   {
-                                    "backgroundColor": "transparent",
-                                    "borderWidth": 0,
+                                    "height": 17,
+                                    "width": 17,
                                   },
                                   {
-                                    "flex": 0,
                                     "height": 17,
                                     "width": 17,
                                   },
                                 ]
                               }
-                              vbHeight={17}
-                              vbWidth={17}
-                              width={17}
-                            >
-                              <RNSVGGroup
-                                fill={null}
-                                propList={
-                                  [
-                                    "fill",
-                                  ]
-                                }
-                              >
-                                <RNSVGPath
-                                  d="M2.833 14.875V9.917m0-2.834V2.125M8.5 14.875V8.5m0-2.833V2.125m5.667 12.75v-3.542m0-2.833V2.125M.708 9.917h4.25m1.417-4.25h4.25m1.417 5.666h4.25"
-                                  fill={
-                                    {
-                                      "payload": 4278190080,
-                                      "type": 0,
-                                    }
-                                  }
-                                  propList={
-                                    [
-                                      "stroke",
-                                      "strokeWidth",
-                                      "strokeLinecap",
-                                      "strokeLinejoin",
-                                    ]
-                                  }
-                                  stroke={
-                                    {
-                                      "type": 2,
-                                    }
-                                  }
-                                  strokeLinecap={1}
-                                  strokeLinejoin={1}
-                                  strokeWidth={2.2}
-                                />
-                              </RNSVGGroup>
-                            </RNSVGSvgView>
+                              tint={4294967295}
+                              tintColor="#ffffff"
+                              type="monochrome"
+                              weight="medium"
+                            />
                           </View>
                           <View
                             style={
@@ -1390,70 +1315,30 @@ exports[`gallery (iOS) matches the snapshot 1`] = `
                               ]
                             }
                           >
-                            <RNSVGSvgView
+                            <ViewManagerAdapter_SymbolModule
                               accessible={false}
-                              align="xMidYMid"
-                              bbHeight={17}
-                              bbWidth={17}
-                              color="#ffffff"
-                              fill="none"
-                              focusable={false}
-                              height={17}
-                              meetOrSlice={0}
-                              minX={0}
-                              minY={0}
+                              animated={false}
+                              colors={[]}
+                              name="drop"
+                              resizeMode="scaleAspectFit"
+                              size={17}
                               style={
                                 [
                                   {
-                                    "backgroundColor": "transparent",
-                                    "borderWidth": 0,
+                                    "height": 17,
+                                    "width": 17,
                                   },
                                   {
-                                    "flex": 0,
                                     "height": 17,
                                     "width": 17,
                                   },
                                 ]
                               }
-                              vbHeight={14}
-                              vbWidth={14}
-                              width={17}
-                            >
-                              <RNSVGGroup
-                                fill={null}
-                                propList={
-                                  [
-                                    "fill",
-                                  ]
-                                }
-                              >
-                                <RNSVGPath
-                                  d="M7 12.833a4.084 4.084 0 0 0 4.083-4.083c0-1.167-.583-2.275-1.75-3.208S7.292 3.208 7 1.75c-.292 1.458-1.167 2.858-2.333 3.792s-1.75 2.041-1.75 3.208A4.083 4.083 0 0 0 7 12.833"
-                                  fill={
-                                    {
-                                      "payload": 4278190080,
-                                      "type": 0,
-                                    }
-                                  }
-                                  propList={
-                                    [
-                                      "stroke",
-                                      "strokeWidth",
-                                      "strokeLinecap",
-                                      "strokeLinejoin",
-                                    ]
-                                  }
-                                  stroke={
-                                    {
-                                      "type": 2,
-                                    }
-                                  }
-                                  strokeLinecap={1}
-                                  strokeLinejoin={1}
-                                  strokeWidth={2.2}
-                                />
-                              </RNSVGGroup>
-                            </RNSVGSvgView>
+                              tint={4294967295}
+                              tintColor="#ffffff"
+                              type="monochrome"
+                              weight="medium"
+                            />
                           </View>
                           <View
                             style={
@@ -1516,70 +1401,30 @@ exports[`gallery (iOS) matches the snapshot 1`] = `
                             >
                               35–60%
                             </Text>
-                            <RNSVGSvgView
+                            <ViewManagerAdapter_SymbolModule
                               accessible={false}
-                              align="xMidYMid"
-                              bbHeight={14}
-                              bbWidth={14}
-                              color="#3c3c434d"
-                              fill="none"
-                              focusable={false}
-                              height={14}
-                              meetOrSlice={0}
-                              minX={0}
-                              minY={0}
+                              animated={false}
+                              colors={[]}
+                              name="chevron.right"
+                              resizeMode="scaleAspectFit"
+                              size={14}
                               style={
                                 [
                                   {
-                                    "backgroundColor": "transparent",
-                                    "borderWidth": 0,
+                                    "height": 14,
+                                    "width": 14,
                                   },
                                   {
-                                    "flex": 0,
                                     "height": 14,
                                     "width": 14,
                                   },
                                 ]
                               }
-                              vbHeight={14}
-                              vbWidth={14}
-                              width={14}
-                            >
-                              <RNSVGGroup
-                                fill={null}
-                                propList={
-                                  [
-                                    "fill",
-                                  ]
-                                }
-                              >
-                                <RNSVGPath
-                                  d="M5.25 10.5 8.75 7l-3.5-3.5"
-                                  fill={
-                                    {
-                                      "payload": 4278190080,
-                                      "type": 0,
-                                    }
-                                  }
-                                  propList={
-                                    [
-                                      "stroke",
-                                      "strokeWidth",
-                                      "strokeLinecap",
-                                      "strokeLinejoin",
-                                    ]
-                                  }
-                                  stroke={
-                                    {
-                                      "type": 2,
-                                    }
-                                  }
-                                  strokeLinecap={1}
-                                  strokeLinejoin={1}
-                                  strokeWidth={2.6}
-                                />
-                              </RNSVGGroup>
-                            </RNSVGSvgView>
+                              tint={1295793219}
+                              tintColor="#3c3c434d"
+                              type="monochrome"
+                              weight="medium"
+                            />
                           </View>
                         </View>
                         <View
@@ -1641,79 +1486,30 @@ exports[`gallery (iOS) matches the snapshot 1`] = `
                               ]
                             }
                           >
-                            <RNSVGSvgView
+                            <ViewManagerAdapter_SymbolModule
                               accessible={false}
-                              align="xMidYMid"
-                              bbHeight={17}
-                              bbWidth={17}
-                              color="#ffffff"
-                              fill="none"
-                              focusable={false}
-                              height={17}
-                              meetOrSlice={0}
-                              minX={0}
-                              minY={0}
+                              animated={false}
+                              colors={[]}
+                              name="sun.max"
+                              resizeMode="scaleAspectFit"
+                              size={17}
                               style={
                                 [
                                   {
-                                    "backgroundColor": "transparent",
-                                    "borderWidth": 0,
+                                    "height": 17,
+                                    "width": 17,
                                   },
                                   {
-                                    "flex": 0,
                                     "height": 17,
                                     "width": 17,
                                   },
                                 ]
                               }
-                              vbHeight={14}
-                              vbWidth={14}
-                              width={17}
-                            >
-                              <RNSVGGroup
-                                fill={null}
-                                propList={
-                                  [
-                                    "fill",
-                                  ]
-                                }
-                              >
-                                <RNSVGGroup
-                                  fill={
-                                    {
-                                      "payload": 4278190080,
-                                      "type": 0,
-                                    }
-                                  }
-                                  propList={
-                                    [
-                                      "stroke",
-                                      "strokeWidth",
-                                      "strokeLinecap",
-                                      "strokeLinejoin",
-                                    ]
-                                  }
-                                  stroke={
-                                    {
-                                      "type": 2,
-                                    }
-                                  }
-                                  strokeLinecap={1}
-                                  strokeLinejoin={1}
-                                  strokeWidth={2.2}
-                                >
-                                  <RNSVGPath
-                                    d="M7 9.333a2.333 2.333 0 1 0 0-4.666 2.333 2.333 0 0 0 0 4.666M7 1.167v1.166m0 9.334v1.166M2.876 2.876l.822.822m6.604 6.604.822.822M1.167 7h1.166m9.334 0h1.166m-9.135 3.302-.822.822m8.248-8.248-.822.822"
-                                    fill={
-                                      {
-                                        "payload": 4278190080,
-                                        "type": 0,
-                                      }
-                                    }
-                                  />
-                                </RNSVGGroup>
-                              </RNSVGGroup>
-                            </RNSVGSvgView>
+                              tint={4294967295}
+                              tintColor="#ffffff"
+                              type="monochrome"
+                              weight="medium"
+                            />
                           </View>
                           <View
                             style={
@@ -1776,70 +1572,30 @@ exports[`gallery (iOS) matches the snapshot 1`] = `
                             >
                               500–1,500 lux
                             </Text>
-                            <RNSVGSvgView
+                            <ViewManagerAdapter_SymbolModule
                               accessible={false}
-                              align="xMidYMid"
-                              bbHeight={14}
-                              bbWidth={14}
-                              color="#3c3c434d"
-                              fill="none"
-                              focusable={false}
-                              height={14}
-                              meetOrSlice={0}
-                              minX={0}
-                              minY={0}
+                              animated={false}
+                              colors={[]}
+                              name="chevron.right"
+                              resizeMode="scaleAspectFit"
+                              size={14}
                               style={
                                 [
                                   {
-                                    "backgroundColor": "transparent",
-                                    "borderWidth": 0,
+                                    "height": 14,
+                                    "width": 14,
                                   },
                                   {
-                                    "flex": 0,
                                     "height": 14,
                                     "width": 14,
                                   },
                                 ]
                               }
-                              vbHeight={14}
-                              vbWidth={14}
-                              width={14}
-                            >
-                              <RNSVGGroup
-                                fill={null}
-                                propList={
-                                  [
-                                    "fill",
-                                  ]
-                                }
-                              >
-                                <RNSVGPath
-                                  d="M5.25 10.5 8.75 7l-3.5-3.5"
-                                  fill={
-                                    {
-                                      "payload": 4278190080,
-                                      "type": 0,
-                                    }
-                                  }
-                                  propList={
-                                    [
-                                      "stroke",
-                                      "strokeWidth",
-                                      "strokeLinecap",
-                                      "strokeLinejoin",
-                                    ]
-                                  }
-                                  stroke={
-                                    {
-                                      "type": 2,
-                                    }
-                                  }
-                                  strokeLinecap={1}
-                                  strokeLinejoin={1}
-                                  strokeWidth={2.6}
-                                />
-                              </RNSVGGroup>
-                            </RNSVGSvgView>
+                              tint={1295793219}
+                              tintColor="#3c3c434d"
+                              type="monochrome"
+                              weight="medium"
+                            />
                           </View>
                         </View>
                         <View
@@ -1901,70 +1657,30 @@ exports[`gallery (iOS) matches the snapshot 1`] = `
                               ]
                             }
                           >
-                            <RNSVGSvgView
+                            <ViewManagerAdapter_SymbolModule
                               accessible={false}
-                              align="xMidYMid"
-                              bbHeight={17}
-                              bbWidth={17}
-                              color="#ffffff"
-                              fill="none"
-                              focusable={false}
-                              height={17}
-                              meetOrSlice={0}
-                              minX={0}
-                              minY={0}
+                              animated={false}
+                              colors={[]}
+                              name="checkmark"
+                              resizeMode="scaleAspectFit"
+                              size={17}
                               style={
                                 [
                                   {
-                                    "backgroundColor": "transparent",
-                                    "borderWidth": 0,
+                                    "height": 17,
+                                    "width": 17,
                                   },
                                   {
-                                    "flex": 0,
                                     "height": 17,
                                     "width": 17,
                                   },
                                 ]
                               }
-                              vbHeight={17}
-                              vbWidth={17}
-                              width={17}
-                            >
-                              <RNSVGGroup
-                                fill={null}
-                                propList={
-                                  [
-                                    "fill",
-                                  ]
-                                }
-                              >
-                                <RNSVGPath
-                                  d="m14.167 4.25-7.792 7.792L2.833 8.5"
-                                  fill={
-                                    {
-                                      "payload": 4278190080,
-                                      "type": 0,
-                                    }
-                                  }
-                                  propList={
-                                    [
-                                      "stroke",
-                                      "strokeWidth",
-                                      "strokeLinecap",
-                                      "strokeLinejoin",
-                                    ]
-                                  }
-                                  stroke={
-                                    {
-                                      "type": 2,
-                                    }
-                                  }
-                                  strokeLinecap={1}
-                                  strokeLinejoin={1}
-                                  strokeWidth={2.4}
-                                />
-                              </RNSVGGroup>
-                            </RNSVGSvgView>
+                              tint={4294967295}
+                              tintColor="#ffffff"
+                              type="monochrome"
+                              weight="medium"
+                            />
                           </View>
                           <View
                             style={
@@ -2009,70 +1725,30 @@ exports[`gallery (iOS) matches the snapshot 1`] = `
                                 Cheerful
                               </Text>
                             </View>
-                            <RNSVGSvgView
+                            <ViewManagerAdapter_SymbolModule
                               accessible={false}
-                              align="xMidYMid"
-                              bbHeight={16}
-                              bbWidth={16}
-                              color="#3b4630"
-                              fill="none"
-                              focusable={false}
-                              height={16}
-                              meetOrSlice={0}
-                              minX={0}
-                              minY={0}
+                              animated={false}
+                              colors={[]}
+                              name="checkmark"
+                              resizeMode="scaleAspectFit"
+                              size={16}
                               style={
                                 [
                                   {
-                                    "backgroundColor": "transparent",
-                                    "borderWidth": 0,
+                                    "height": 16,
+                                    "width": 16,
                                   },
                                   {
-                                    "flex": 0,
                                     "height": 16,
                                     "width": 16,
                                   },
                                 ]
                               }
-                              vbHeight={17}
-                              vbWidth={17}
-                              width={16}
-                            >
-                              <RNSVGGroup
-                                fill={null}
-                                propList={
-                                  [
-                                    "fill",
-                                  ]
-                                }
-                              >
-                                <RNSVGPath
-                                  d="m14.167 4.25-7.792 7.792L2.833 8.5"
-                                  fill={
-                                    {
-                                      "payload": 4278190080,
-                                      "type": 0,
-                                    }
-                                  }
-                                  propList={
-                                    [
-                                      "stroke",
-                                      "strokeWidth",
-                                      "strokeLinecap",
-                                      "strokeLinejoin",
-                                    ]
-                                  }
-                                  stroke={
-                                    {
-                                      "type": 2,
-                                    }
-                                  }
-                                  strokeLinecap={1}
-                                  strokeLinejoin={1}
-                                  strokeWidth={2.4}
-                                />
-                              </RNSVGGroup>
-                            </RNSVGSvgView>
+                              tint={4282074672}
+                              tintColor="#3b4630"
+                              type="monochrome"
+                              weight="medium"
+                            />
                           </View>
                         </View>
                         <View
@@ -2267,70 +1943,30 @@ exports[`gallery (iOS) matches the snapshot 1`] = `
                               ]
                             }
                           >
-                            <RNSVGSvgView
+                            <ViewManagerAdapter_SymbolModule
                               accessible={false}
-                              align="xMidYMid"
-                              bbHeight={17}
-                              bbWidth={17}
-                              color="#ffffff"
-                              fill="none"
-                              focusable={false}
-                              height={17}
-                              meetOrSlice={0}
-                              minX={0}
-                              minY={0}
+                              animated={false}
+                              colors={[]}
+                              name="wifi"
+                              resizeMode="scaleAspectFit"
+                              size={17}
                               style={
                                 [
                                   {
-                                    "backgroundColor": "transparent",
-                                    "borderWidth": 0,
+                                    "height": 17,
+                                    "width": 17,
                                   },
                                   {
-                                    "flex": 0,
                                     "height": 17,
                                     "width": 17,
                                   },
                                 ]
                               }
-                              vbHeight={18}
-                              vbWidth={18}
-                              width={17}
-                            >
-                              <RNSVGGroup
-                                fill={null}
-                                propList={
-                                  [
-                                    "fill",
-                                  ]
-                                }
-                              >
-                                <RNSVGPath
-                                  d="M3.75 9.413a8.25 8.25 0 0 1 10.5 0m-7.875 2.91a4.5 4.5 0 0 1 5.25 0M1.5 6.615a11.25 11.25 0 0 1 15 0M9 15h.008"
-                                  fill={
-                                    {
-                                      "payload": 4278190080,
-                                      "type": 0,
-                                    }
-                                  }
-                                  propList={
-                                    [
-                                      "stroke",
-                                      "strokeWidth",
-                                      "strokeLinecap",
-                                      "strokeLinejoin",
-                                    ]
-                                  }
-                                  stroke={
-                                    {
-                                      "type": 2,
-                                    }
-                                  }
-                                  strokeLinecap={1}
-                                  strokeLinejoin={1}
-                                  strokeWidth={1.8}
-                                />
-                              </RNSVGGroup>
-                            </RNSVGSvgView>
+                              tint={4294967295}
+                              tintColor="#ffffff"
+                              type="monochrome"
+                              weight="medium"
+                            />
                           </View>
                           <View
                             style={
@@ -2406,70 +2042,30 @@ exports[`gallery (iOS) matches the snapshot 1`] = `
                             >
                               Online
                             </Text>
-                            <RNSVGSvgView
+                            <ViewManagerAdapter_SymbolModule
                               accessible={false}
-                              align="xMidYMid"
-                              bbHeight={14}
-                              bbWidth={14}
-                              color="#3c3c434d"
-                              fill="none"
-                              focusable={false}
-                              height={14}
-                              meetOrSlice={0}
-                              minX={0}
-                              minY={0}
+                              animated={false}
+                              colors={[]}
+                              name="chevron.right"
+                              resizeMode="scaleAspectFit"
+                              size={14}
                               style={
                                 [
                                   {
-                                    "backgroundColor": "transparent",
-                                    "borderWidth": 0,
+                                    "height": 14,
+                                    "width": 14,
                                   },
                                   {
-                                    "flex": 0,
                                     "height": 14,
                                     "width": 14,
                                   },
                                 ]
                               }
-                              vbHeight={14}
-                              vbWidth={14}
-                              width={14}
-                            >
-                              <RNSVGGroup
-                                fill={null}
-                                propList={
-                                  [
-                                    "fill",
-                                  ]
-                                }
-                              >
-                                <RNSVGPath
-                                  d="M5.25 10.5 8.75 7l-3.5-3.5"
-                                  fill={
-                                    {
-                                      "payload": 4278190080,
-                                      "type": 0,
-                                    }
-                                  }
-                                  propList={
-                                    [
-                                      "stroke",
-                                      "strokeWidth",
-                                      "strokeLinecap",
-                                      "strokeLinejoin",
-                                    ]
-                                  }
-                                  stroke={
-                                    {
-                                      "type": 2,
-                                    }
-                                  }
-                                  strokeLinecap={1}
-                                  strokeLinejoin={1}
-                                  strokeWidth={2.6}
-                                />
-                              </RNSVGGroup>
-                            </RNSVGSvgView>
+                              tint={1295793219}
+                              tintColor="#3c3c434d"
+                              type="monochrome"
+                              weight="medium"
+                            />
                           </View>
                         </View>
                         <View
@@ -2498,88 +2094,30 @@ exports[`gallery (iOS) matches the snapshot 1`] = `
                               ]
                             }
                           >
-                            <RNSVGSvgView
+                            <ViewManagerAdapter_SymbolModule
                               accessible={false}
-                              align="xMidYMid"
-                              bbHeight={17}
-                              bbWidth={17}
-                              color="#ffffff"
-                              fill="none"
-                              focusable={false}
-                              height={17}
-                              meetOrSlice={0}
-                              minX={0}
-                              minY={0}
+                              animated={false}
+                              colors={[]}
+                              name="cpu"
+                              resizeMode="scaleAspectFit"
+                              size={17}
                               style={
                                 [
                                   {
-                                    "backgroundColor": "transparent",
-                                    "borderWidth": 0,
+                                    "height": 17,
+                                    "width": 17,
                                   },
                                   {
-                                    "flex": 0,
                                     "height": 17,
                                     "width": 17,
                                   },
                                 ]
                               }
-                              vbHeight={13}
-                              vbWidth={13}
-                              width={17}
-                            >
-                              <RNSVGGroup
-                                fill={null}
-                                propList={
-                                  [
-                                    "fill",
-                                  ]
-                                }
-                              >
-                                <RNSVGGroup
-                                  fill={
-                                    {
-                                      "payload": 4278190080,
-                                      "type": 0,
-                                    }
-                                  }
-                                  propList={
-                                    [
-                                      "stroke",
-                                      "strokeWidth",
-                                      "strokeLinecap",
-                                      "strokeLinejoin",
-                                    ]
-                                  }
-                                  stroke={
-                                    {
-                                      "type": 2,
-                                    }
-                                  }
-                                  strokeLinecap={1}
-                                  strokeLinejoin={1}
-                                  strokeWidth={1.8}
-                                >
-                                  <RNSVGPath
-                                    d="M9.208 2.708H3.792c-.599 0-1.084.485-1.084 1.084v5.416c0 .599.485 1.084 1.084 1.084h5.416c.599 0 1.084-.485 1.084-1.084V3.792c0-.599-.485-1.084-1.084-1.084"
-                                    fill={
-                                      {
-                                        "payload": 4278190080,
-                                        "type": 0,
-                                      }
-                                    }
-                                  />
-                                  <RNSVGPath
-                                    d="M8.125 4.875h-3.25v3.25h3.25zM4.875 1.083v1.625m3.25-1.625v1.625m-3.25 7.584v1.625m3.25-1.625v1.625M1.083 4.875h1.625m-1.625 3.25h1.625m7.584-3.25h1.625m-1.625 3.25h1.625"
-                                    fill={
-                                      {
-                                        "payload": 4278190080,
-                                        "type": 0,
-                                      }
-                                    }
-                                  />
-                                </RNSVGGroup>
-                              </RNSVGGroup>
-                            </RNSVGSvgView>
+                              tint={4294967295}
+                              tintColor="#ffffff"
+                              type="monochrome"
+                              weight="medium"
+                            />
                           </View>
                           <View
                             style={
@@ -2634,7 +2172,7 @@ exports[`gallery (iOS) matches the snapshot 1`] = `
                                   }
                                 }
                               >
-                                ESP32 · every minute
+                                ESP32, every minute
                               </Text>
                             </View>
                             <View
@@ -2699,70 +2237,30 @@ exports[`gallery (iOS) matches the snapshot 1`] = `
                               ]
                             }
                           >
-                            <RNSVGSvgView
+                            <ViewManagerAdapter_SymbolModule
                               accessible={false}
-                              align="xMidYMid"
-                              bbHeight={17}
-                              bbWidth={17}
-                              color="#ffffff"
-                              fill="none"
-                              focusable={false}
-                              height={17}
-                              meetOrSlice={0}
-                              minX={0}
-                              minY={0}
+                              animated={false}
+                              colors={[]}
+                              name="slider.horizontal.3"
+                              resizeMode="scaleAspectFit"
+                              size={17}
                               style={
                                 [
                                   {
-                                    "backgroundColor": "transparent",
-                                    "borderWidth": 0,
+                                    "height": 17,
+                                    "width": 17,
                                   },
                                   {
-                                    "flex": 0,
                                     "height": 17,
                                     "width": 17,
                                   },
                                 ]
                               }
-                              vbHeight={17}
-                              vbWidth={17}
-                              width={17}
-                            >
-                              <RNSVGGroup
-                                fill={null}
-                                propList={
-                                  [
-                                    "fill",
-                                  ]
-                                }
-                              >
-                                <RNSVGPath
-                                  d="M2.833 14.875V9.917m0-2.834V2.125M8.5 14.875V8.5m0-2.833V2.125m5.667 12.75v-3.542m0-2.833V2.125M.708 9.917h4.25m1.417-4.25h4.25m1.417 5.666h4.25"
-                                  fill={
-                                    {
-                                      "payload": 4278190080,
-                                      "type": 0,
-                                    }
-                                  }
-                                  propList={
-                                    [
-                                      "stroke",
-                                      "strokeWidth",
-                                      "strokeLinecap",
-                                      "strokeLinejoin",
-                                    ]
-                                  }
-                                  stroke={
-                                    {
-                                      "type": 2,
-                                    }
-                                  }
-                                  strokeLinecap={1}
-                                  strokeLinejoin={1}
-                                  strokeWidth={2.2}
-                                />
-                              </RNSVGGroup>
-                            </RNSVGSvgView>
+                              tint={4294967295}
+                              tintColor="#ffffff"
+                              type="monochrome"
+                              weight="medium"
+                            />
                           </View>
                           <View
                             style={
@@ -3175,7 +2673,7 @@ exports[`gallery (iOS) matches the snapshot 1`] = `
                             }
                           }
                         >
-                          % · Getting dry
+                          %, Getting dry
                         </Text>
                       </View>
                       <View
@@ -3370,7 +2868,7 @@ exports[`gallery (iOS) matches the snapshot 1`] = `
                             }
                           }
                         >
-                          lux · Just right
+                          lux, Just right
                         </Text>
                       </View>
                       <View
@@ -3562,7 +3060,7 @@ exports[`gallery (iOS) matches the snapshot 1`] = `
                             }
                           }
                         >
-                          °C · Just right
+                          °C, Just right
                         </Text>
                       </View>
                       <View
@@ -3979,70 +3477,30 @@ exports[`gallery (iOS) matches the snapshot 1`] = `
                             ]
                           }
                         >
-                          <RNSVGSvgView
+                          <ViewManagerAdapter_SymbolModule
                             accessible={false}
-                            align="xMidYMid"
-                            bbHeight={22}
-                            bbWidth={22}
-                            color="#1e2219"
-                            fill="none"
-                            focusable={false}
-                            height={22}
-                            meetOrSlice={0}
-                            minX={0}
-                            minY={0}
+                            animated={false}
+                            colors={[]}
+                            name="chevron.left"
+                            resizeMode="scaleAspectFit"
+                            size={22}
                             style={
                               [
                                 {
-                                  "backgroundColor": "transparent",
-                                  "borderWidth": 0,
+                                  "height": 22,
+                                  "width": 22,
                                 },
                                 {
-                                  "flex": 0,
                                   "height": 22,
                                   "width": 22,
                                 },
                               ]
                             }
-                            vbHeight={22}
-                            vbWidth={22}
-                            width={22}
-                          >
-                            <RNSVGGroup
-                              fill={null}
-                              propList={
-                                [
-                                  "fill",
-                                ]
-                              }
-                            >
-                              <RNSVGPath
-                                d="M13.75 16.5 8.25 11l5.5-5.5"
-                                fill={
-                                  {
-                                    "payload": 4278190080,
-                                    "type": 0,
-                                  }
-                                }
-                                propList={
-                                  [
-                                    "stroke",
-                                    "strokeWidth",
-                                    "strokeLinecap",
-                                    "strokeLinejoin",
-                                  ]
-                                }
-                                stroke={
-                                  {
-                                    "type": 2,
-                                  }
-                                }
-                                strokeLinecap={1}
-                                strokeLinejoin={1}
-                                strokeWidth={2.4}
-                              />
-                            </RNSVGGroup>
-                          </RNSVGSvgView>
+                            tint={4280164889}
+                            tintColor="#1e2219"
+                            type="monochrome"
+                            weight="medium"
+                          />
                         </View>
                       </View>
                       <View
@@ -4120,79 +3578,30 @@ exports[`gallery (iOS) matches the snapshot 1`] = `
                             ]
                           }
                         >
-                          <RNSVGSvgView
+                          <ViewManagerAdapter_SymbolModule
                             accessible={false}
-                            align="xMidYMid"
-                            bbHeight={22}
-                            bbWidth={22}
-                            color="#1e2219"
-                            fill="none"
-                            focusable={false}
-                            height={22}
-                            meetOrSlice={0}
-                            minX={0}
-                            minY={0}
+                            animated={false}
+                            colors={[]}
+                            name="bell"
+                            resizeMode="scaleAspectFit"
+                            size={22}
                             style={
                               [
                                 {
-                                  "backgroundColor": "transparent",
-                                  "borderWidth": 0,
+                                  "height": 22,
+                                  "width": 22,
                                 },
                                 {
-                                  "flex": 0,
                                   "height": 22,
                                   "width": 22,
                                 },
                               ]
                             }
-                            vbHeight={22}
-                            vbWidth={22}
-                            width={22}
-                          >
-                            <RNSVGGroup
-                              fill={null}
-                              propList={
-                                [
-                                  "fill",
-                                ]
-                              }
-                            >
-                              <RNSVGGroup
-                                fill={
-                                  {
-                                    "payload": 4278190080,
-                                    "type": 0,
-                                  }
-                                }
-                                propList={
-                                  [
-                                    "stroke",
-                                    "strokeWidth",
-                                    "strokeLinecap",
-                                    "strokeLinejoin",
-                                  ]
-                                }
-                                stroke={
-                                  {
-                                    "type": 2,
-                                  }
-                                }
-                                strokeLinecap={1}
-                                strokeLinejoin={1}
-                                strokeWidth={2}
-                              >
-                                <RNSVGPath
-                                  d="M5.5 7.333a5.5 5.5 0 1 1 11 0c0 6.417 2.75 8.25 2.75 8.25H2.75S5.5 13.75 5.5 7.333M9.442 19.25a1.778 1.778 0 0 0 3.117 0"
-                                  fill={
-                                    {
-                                      "payload": 4278190080,
-                                      "type": 0,
-                                    }
-                                  }
-                                />
-                              </RNSVGGroup>
-                            </RNSVGGroup>
-                          </RNSVGSvgView>
+                            tint={4280164889}
+                            tintColor="#1e2219"
+                            type="monochrome"
+                            weight="medium"
+                          />
                         </View>
                       </View>
                       <View
@@ -4272,70 +3681,30 @@ exports[`gallery (iOS) matches the snapshot 1`] = `
                             ]
                           }
                         >
-                          <RNSVGSvgView
+                          <ViewManagerAdapter_SymbolModule
                             accessible={false}
-                            align="xMidYMid"
-                            bbHeight={22}
-                            bbWidth={22}
-                            color="#1e2219"
-                            fill="none"
-                            focusable={false}
-                            height={22}
-                            meetOrSlice={0}
-                            minX={0}
-                            minY={0}
+                            animated={false}
+                            colors={[]}
+                            name="plus"
+                            resizeMode="scaleAspectFit"
+                            size={22}
                             style={
                               [
                                 {
-                                  "backgroundColor": "transparent",
-                                  "borderWidth": 0,
+                                  "height": 22,
+                                  "width": 22,
                                 },
                                 {
-                                  "flex": 0,
                                   "height": 22,
                                   "width": 22,
                                 },
                               ]
                             }
-                            vbHeight={22}
-                            vbWidth={22}
-                            width={22}
-                          >
-                            <RNSVGGroup
-                              fill={null}
-                              propList={
-                                [
-                                  "fill",
-                                ]
-                              }
-                            >
-                              <RNSVGPath
-                                d="M11 4.583v12.834M4.584 11h12.833"
-                                fill={
-                                  {
-                                    "payload": 4278190080,
-                                    "type": 0,
-                                  }
-                                }
-                                propList={
-                                  [
-                                    "stroke",
-                                    "strokeWidth",
-                                    "strokeLinecap",
-                                    "strokeLinejoin",
-                                  ]
-                                }
-                                stroke={
-                                  {
-                                    "type": 2,
-                                  }
-                                }
-                                strokeLinecap={1}
-                                strokeLinejoin={1}
-                                strokeWidth={2}
-                              />
-                            </RNSVGGroup>
-                          </RNSVGSvgView>
+                            tint={4280164889}
+                            tintColor="#1e2219"
+                            type="monochrome"
+                            weight="medium"
+                          />
                         </View>
                       </View>
                     </View>
@@ -4374,8 +3743,7 @@ exports[`gallery (iOS) matches the snapshot 1`] = `
                         }
                       }
                     >
-                      Last choice: 
-                      -
+                      Last choice: -
                     </Text>
                     <View
                       style={
@@ -4663,70 +4031,30 @@ exports[`gallery (iOS) matches the snapshot 1`] = `
                           ]
                         }
                       >
-                        <RNSVGSvgView
+                        <ViewManagerAdapter_SymbolModule
                           accessible={false}
-                          align="xMidYMid"
-                          bbHeight={24}
-                          bbWidth={24}
-                          color="#3b4630"
-                          fill="none"
-                          focusable={false}
-                          height={24}
-                          meetOrSlice={0}
-                          minX={0}
-                          minY={0}
+                          animated={false}
+                          colors={[]}
+                          name="house"
+                          resizeMode="scaleAspectFit"
+                          size={24}
                           style={
                             [
                               {
-                                "backgroundColor": "transparent",
-                                "borderWidth": 0,
+                                "height": 24,
+                                "width": 24,
                               },
                               {
-                                "flex": 0,
                                 "height": 24,
                                 "width": 24,
                               },
                             ]
                           }
-                          vbHeight={24}
-                          vbWidth={24}
-                          width={24}
-                        >
-                          <RNSVGGroup
-                            fill={null}
-                            propList={
-                              [
-                                "fill",
-                              ]
-                            }
-                          >
-                            <RNSVGPath
-                              d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"
-                              fill={
-                                {
-                                  "payload": 4278190080,
-                                  "type": 0,
-                                }
-                              }
-                              propList={
-                                [
-                                  "stroke",
-                                  "strokeWidth",
-                                  "strokeLinecap",
-                                  "strokeLinejoin",
-                                ]
-                              }
-                              stroke={
-                                {
-                                  "type": 2,
-                                }
-                              }
-                              strokeLinecap={1}
-                              strokeLinejoin={1}
-                              strokeWidth={2}
-                            />
-                          </RNSVGGroup>
-                        </RNSVGSvgView>
+                          tint={4282074672}
+                          tintColor="#3b4630"
+                          type="monochrome"
+                          weight="medium"
+                        />
                         <Text
                           style={
                             [
@@ -4761,70 +4089,30 @@ exports[`gallery (iOS) matches the snapshot 1`] = `
                           ]
                         }
                       >
-                        <RNSVGSvgView
+                        <ViewManagerAdapter_SymbolModule
                           accessible={false}
-                          align="xMidYMid"
-                          bbHeight={24}
-                          bbWidth={24}
-                          color="#000000"
-                          fill="none"
-                          focusable={false}
-                          height={24}
-                          meetOrSlice={0}
-                          minX={0}
-                          minY={0}
+                          animated={false}
+                          colors={[]}
+                          name="waveform.path.ecg"
+                          resizeMode="scaleAspectFit"
+                          size={24}
                           style={
                             [
                               {
-                                "backgroundColor": "transparent",
-                                "borderWidth": 0,
+                                "height": 24,
+                                "width": 24,
                               },
                               {
-                                "flex": 0,
                                 "height": 24,
                                 "width": 24,
                               },
                             ]
                           }
-                          vbHeight={24}
-                          vbWidth={24}
-                          width={24}
-                        >
-                          <RNSVGGroup
-                            fill={null}
-                            propList={
-                              [
-                                "fill",
-                              ]
-                            }
-                          >
-                            <RNSVGPath
-                              d="M22 12h-4l-3 9L9 3l-3 9H2"
-                              fill={
-                                {
-                                  "payload": 4278190080,
-                                  "type": 0,
-                                }
-                              }
-                              propList={
-                                [
-                                  "stroke",
-                                  "strokeWidth",
-                                  "strokeLinecap",
-                                  "strokeLinejoin",
-                                ]
-                              }
-                              stroke={
-                                {
-                                  "type": 2,
-                                }
-                              }
-                              strokeLinecap={1}
-                              strokeLinejoin={1}
-                              strokeWidth={2}
-                            />
-                          </RNSVGGroup>
-                        </RNSVGSvgView>
+                          tint={4278190080}
+                          tintColor="#000000"
+                          type="monochrome"
+                          weight="medium"
+                        />
                         <Text
                           style={
                             [
@@ -4857,88 +4145,30 @@ exports[`gallery (iOS) matches the snapshot 1`] = `
                           ]
                         }
                       >
-                        <RNSVGSvgView
+                        <ViewManagerAdapter_SymbolModule
                           accessible={false}
-                          align="xMidYMid"
-                          bbHeight={24}
-                          bbWidth={24}
-                          color="#000000"
-                          fill="none"
-                          focusable={false}
-                          height={24}
-                          meetOrSlice={0}
-                          minX={0}
-                          minY={0}
+                          animated={false}
+                          colors={[]}
+                          name="clock"
+                          resizeMode="scaleAspectFit"
+                          size={24}
                           style={
                             [
                               {
-                                "backgroundColor": "transparent",
-                                "borderWidth": 0,
+                                "height": 24,
+                                "width": 24,
                               },
                               {
-                                "flex": 0,
                                 "height": 24,
                                 "width": 24,
                               },
                             ]
                           }
-                          vbHeight={24}
-                          vbWidth={24}
-                          width={24}
-                        >
-                          <RNSVGGroup
-                            fill={null}
-                            propList={
-                              [
-                                "fill",
-                              ]
-                            }
-                          >
-                            <RNSVGGroup
-                              fill={
-                                {
-                                  "payload": 4278190080,
-                                  "type": 0,
-                                }
-                              }
-                              propList={
-                                [
-                                  "stroke",
-                                  "strokeWidth",
-                                  "strokeLinecap",
-                                  "strokeLinejoin",
-                                ]
-                              }
-                              stroke={
-                                {
-                                  "type": 2,
-                                }
-                              }
-                              strokeLinecap={1}
-                              strokeLinejoin={1}
-                              strokeWidth={2}
-                            >
-                              <RNSVGPath
-                                d="M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18"
-                                fill={
-                                  {
-                                    "payload": 4278190080,
-                                    "type": 0,
-                                  }
-                                }
-                              />
-                              <RNSVGPath
-                                d="M12 7v5l3 2"
-                                fill={
-                                  {
-                                    "payload": 4278190080,
-                                    "type": 0,
-                                  }
-                                }
-                              />
-                            </RNSVGGroup>
-                          </RNSVGGroup>
-                        </RNSVGSvgView>
+                          tint={4278190080}
+                          tintColor="#000000"
+                          type="monochrome"
+                          weight="medium"
+                        />
                         <Text
                           style={
                             [
@@ -4971,70 +4201,30 @@ exports[`gallery (iOS) matches the snapshot 1`] = `
                           ]
                         }
                       >
-                        <RNSVGSvgView
+                        <ViewManagerAdapter_SymbolModule
                           accessible={false}
-                          align="xMidYMid"
-                          bbHeight={24}
-                          bbWidth={24}
-                          color="#000000"
-                          fill="none"
-                          focusable={false}
-                          height={24}
-                          meetOrSlice={0}
-                          minX={0}
-                          minY={0}
+                          animated={false}
+                          colors={[]}
+                          name="bubble.left"
+                          resizeMode="scaleAspectFit"
+                          size={24}
                           style={
                             [
                               {
-                                "backgroundColor": "transparent",
-                                "borderWidth": 0,
+                                "height": 24,
+                                "width": 24,
                               },
                               {
-                                "flex": 0,
                                 "height": 24,
                                 "width": 24,
                               },
                             ]
                           }
-                          vbHeight={24}
-                          vbWidth={24}
-                          width={24}
-                        >
-                          <RNSVGGroup
-                            fill={null}
-                            propList={
-                              [
-                                "fill",
-                              ]
-                            }
-                          >
-                            <RNSVGPath
-                              d="M21 11.5a8.4 8.4 0 0 1-9 8.4 8.6 8.6 0 0 1-3.8-.9L3 21l1.9-5.7A8.4 8.4 0 0 1 12 3.1a8.4 8.4 0 0 1 9 8.4"
-                              fill={
-                                {
-                                  "payload": 4278190080,
-                                  "type": 0,
-                                }
-                              }
-                              propList={
-                                [
-                                  "stroke",
-                                  "strokeWidth",
-                                  "strokeLinecap",
-                                  "strokeLinejoin",
-                                ]
-                              }
-                              stroke={
-                                {
-                                  "type": 2,
-                                }
-                              }
-                              strokeLinecap={1}
-                              strokeLinejoin={1}
-                              strokeWidth={2}
-                            />
-                          </RNSVGGroup>
-                        </RNSVGSvgView>
+                          tint={4278190080}
+                          tintColor="#000000"
+                          type="monochrome"
+                          weight="medium"
+                        />
                         <Text
                           style={
                             [
@@ -5759,70 +4949,30 @@ exports[`gallery (iOS) matches the snapshot 1`] = `
                         ]
                       }
                     >
-                      <RNSVGSvgView
+                      <ViewManagerAdapter_SymbolModule
                         accessible={false}
-                        align="xMidYMid"
-                        bbHeight={16}
-                        bbWidth={16}
-                        color="#646a5c"
-                        fill="none"
-                        focusable={false}
-                        height={16}
-                        meetOrSlice={0}
-                        minX={0}
-                        minY={0}
+                        animated={false}
+                        colors={[]}
+                        name="wifi.slash"
+                        resizeMode="scaleAspectFit"
+                        size={16}
                         style={
                           [
                             {
-                              "backgroundColor": "transparent",
-                              "borderWidth": 0,
+                              "height": 16,
+                              "width": 16,
                             },
                             {
-                              "flex": 0,
                               "height": 16,
                               "width": 16,
                             },
                           ]
                         }
-                        vbHeight={17}
-                        vbWidth={17}
-                        width={16}
-                      >
-                        <RNSVGGroup
-                          fill={null}
-                          propList={
-                            [
-                              "fill",
-                            ]
-                          }
-                        >
-                          <RNSVGPath
-                            d="M8.5 14.167h.007m-2.486-2.53a3.54 3.54 0 0 1 4.958 0M3.542 9.11a7.1 7.1 0 0 1 3.662-1.905m6.254 1.905a7 7 0 0 0-1.423-1.076M1.417 6.248a10.6 10.6 0 0 1 2.96-1.878m11.206 1.877a10.63 10.63 0 0 0-7.997-2.663m-6.17-2.167 14.167 14.166"
-                            fill={
-                              {
-                                "payload": 4278190080,
-                                "type": 0,
-                              }
-                            }
-                            propList={
-                              [
-                                "stroke",
-                                "strokeWidth",
-                                "strokeLinecap",
-                                "strokeLinejoin",
-                              ]
-                            }
-                            stroke={
-                              {
-                                "type": 2,
-                              }
-                            }
-                            strokeLinecap={1}
-                            strokeLinejoin={1}
-                            strokeWidth={1.417}
-                          />
-                        </RNSVGGroup>
-                      </RNSVGSvgView>
+                        tint={4284770908}
+                        tintColor="#646a5c"
+                        type="monochrome"
+                        weight="medium"
+                      />
                       <Text
                         accessibilityRole="alert"
                         style={
@@ -5844,7 +4994,7 @@ exports[`gallery (iOS) matches the snapshot 1`] = `
                           }
                         }
                       >
-                        Last reading 14:02 · values resume when it reconnects
+                        Last reading 14:02, values resume when it reconnects
                       </Text>
                     </View>
                     <View
@@ -5866,88 +5016,30 @@ exports[`gallery (iOS) matches the snapshot 1`] = `
                         ]
                       }
                     >
-                      <RNSVGSvgView
+                      <ViewManagerAdapter_SymbolModule
                         accessible={false}
-                        align="xMidYMid"
-                        bbHeight={14}
-                        bbWidth={14}
-                        color="#3b4630"
-                        fill="none"
-                        focusable={false}
-                        height={14}
-                        meetOrSlice={0}
-                        minX={0}
-                        minY={0}
+                        animated={false}
+                        colors={[]}
+                        name="leaf"
+                        resizeMode="scaleAspectFit"
+                        size={14}
                         style={
                           [
                             {
-                              "backgroundColor": "transparent",
-                              "borderWidth": 0,
+                              "height": 14,
+                              "width": 14,
                             },
                             {
-                              "flex": 0,
                               "height": 14,
                               "width": 14,
                             },
                           ]
                         }
-                        vbHeight={17}
-                        vbWidth={17}
-                        width={14}
-                      >
-                        <RNSVGGroup
-                          fill={null}
-                          propList={
-                            [
-                              "fill",
-                            ]
-                          }
-                        >
-                          <RNSVGGroup
-                            fill={
-                              {
-                                "payload": 4278190080,
-                                "type": 0,
-                              }
-                            }
-                            propList={
-                              [
-                                "stroke",
-                                "strokeWidth",
-                                "strokeLinecap",
-                                "strokeLinejoin",
-                              ]
-                            }
-                            stroke={
-                              {
-                                "type": 2,
-                              }
-                            }
-                            strokeLinecap={1}
-                            strokeLinejoin={1}
-                            strokeWidth={1.8}
-                          >
-                            <RNSVGPath
-                              d="M7.792 14.167a4.959 4.959 0 0 1-.85-9.846c4.037-.78 5.1-1.148 6.516-2.904.709 1.416 1.417 2.96 1.417 5.666 0 3.896-3.386 7.084-7.083 7.084"
-                              fill={
-                                {
-                                  "payload": 4278190080,
-                                  "type": 0,
-                                }
-                              }
-                            />
-                            <RNSVGPath
-                              d="M1.417 14.875c0-2.125 1.31-3.797 3.598-4.25C6.729 10.285 8.5 9.208 9.208 8.5"
-                              fill={
-                                {
-                                  "payload": 4278190080,
-                                  "type": 0,
-                                }
-                              }
-                            />
-                          </RNSVGGroup>
-                        </RNSVGGroup>
-                      </RNSVGSvgView>
+                        tint={4282074672}
+                        tintColor="#3b4630"
+                        type="monochrome"
+                        weight="medium"
+                      />
                       <Text
                         style={
                           [
@@ -5985,79 +5077,30 @@ exports[`gallery (iOS) matches the snapshot 1`] = `
                         ]
                       }
                     >
-                      <RNSVGSvgView
+                      <ViewManagerAdapter_SymbolModule
                         accessible={false}
-                        align="xMidYMid"
-                        bbHeight={14}
-                        bbWidth={14}
-                        color="#d99a2b"
-                        fill="none"
-                        focusable={false}
-                        height={14}
-                        meetOrSlice={0}
-                        minX={0}
-                        minY={0}
+                        animated={false}
+                        colors={[]}
+                        name="exclamationmark.triangle"
+                        resizeMode="scaleAspectFit"
+                        size={14}
                         style={
                           [
                             {
-                              "backgroundColor": "transparent",
-                              "borderWidth": 0,
+                              "height": 14,
+                              "width": 14,
                             },
                             {
-                              "flex": 0,
                               "height": 14,
                               "width": 14,
                             },
                           ]
                         }
-                        vbHeight={17}
-                        vbWidth={17}
-                        width={14}
-                      >
-                        <RNSVGGroup
-                          fill={null}
-                          propList={
-                            [
-                              "fill",
-                            ]
-                          }
-                        >
-                          <RNSVGGroup
-                            fill={
-                              {
-                                "payload": 4278190080,
-                                "type": 0,
-                              }
-                            }
-                            propList={
-                              [
-                                "stroke",
-                                "strokeWidth",
-                                "strokeLinecap",
-                                "strokeLinejoin",
-                              ]
-                            }
-                            stroke={
-                              {
-                                "type": 2,
-                              }
-                            }
-                            strokeLinecap={1}
-                            strokeLinejoin={1}
-                            strokeWidth={2.2}
-                          >
-                            <RNSVGPath
-                              d="m7.296 2.763-6.02 9.987a1.417 1.417 0 0 0 1.203 2.125h12.042a1.417 1.417 0 0 0 1.204-2.125l-6.02-9.987a1.417 1.417 0 0 0-2.41 0M8.5 6.375v2.833m0 2.834h.007"
-                              fill={
-                                {
-                                  "payload": 4278190080,
-                                  "type": 0,
-                                }
-                              }
-                            />
-                          </RNSVGGroup>
-                        </RNSVGGroup>
-                      </RNSVGSvgView>
+                        tint={4292450859}
+                        tintColor="#d99a2b"
+                        type="monochrome"
+                        weight="medium"
+                      />
                       <Text
                         accessibilityRole="alert"
                         style={
@@ -6258,70 +5301,30 @@ exports[`gallery (iOS) matches the snapshot 1`] = `
                               }
                             }
                           >
-                            <RNSVGSvgView
+                            <ViewManagerAdapter_SymbolModule
                               accessible={false}
-                              align="xMidYMid"
-                              bbHeight={18}
-                              bbWidth={18}
-                              color="#7d8a64"
-                              fill="none"
-                              focusable={false}
-                              height={18}
-                              meetOrSlice={0}
-                              minX={0}
-                              minY={0}
+                              animated={false}
+                              colors={[]}
+                              name="sparkle"
+                              resizeMode="scaleAspectFit"
+                              size={18}
                               style={
                                 [
                                   {
-                                    "backgroundColor": "transparent",
-                                    "borderWidth": 0,
+                                    "height": 18,
+                                    "width": 18,
                                   },
                                   {
-                                    "flex": 0,
                                     "height": 18,
                                     "width": 18,
                                   },
                                 ]
                               }
-                              vbHeight={13}
-                              vbWidth={13}
-                              width={18}
-                            >
-                              <RNSVGGroup
-                                fill={null}
-                                propList={
-                                  [
-                                    "fill",
-                                  ]
-                                }
-                              >
-                                <RNSVGPath
-                                  d="m6.5 1.625 1.03 2.763 2.762 1.029-2.763 1.029L6.5 9.208 5.472 6.446l-2.763-1.03 2.763-1.029z"
-                                  fill={
-                                    {
-                                      "payload": 4278190080,
-                                      "type": 0,
-                                    }
-                                  }
-                                  propList={
-                                    [
-                                      "stroke",
-                                      "strokeWidth",
-                                      "strokeLinecap",
-                                      "strokeLinejoin",
-                                    ]
-                                  }
-                                  stroke={
-                                    {
-                                      "type": 2,
-                                    }
-                                  }
-                                  strokeLinecap={1}
-                                  strokeLinejoin={1}
-                                  strokeWidth={2}
-                                />
-                              </RNSVGGroup>
-                            </RNSVGSvgView>
+                              tint={4286417508}
+                              tintColor="#7d8a64"
+                              type="monochrome"
+                              weight="medium"
+                            />
                           </View>
                           <View
                             style={
@@ -6456,70 +5459,30 @@ exports[`gallery (iOS) matches the snapshot 1`] = `
                               }
                             }
                           >
-                            <RNSVGSvgView
+                            <ViewManagerAdapter_SymbolModule
                               accessible={false}
-                              align="xMidYMid"
-                              bbHeight={18}
-                              bbWidth={18}
-                              color="#7d8a64"
-                              fill="none"
-                              focusable={false}
-                              height={18}
-                              meetOrSlice={0}
-                              minX={0}
-                              minY={0}
+                              animated={false}
+                              colors={[]}
+                              name="bubble.left"
+                              resizeMode="scaleAspectFit"
+                              size={18}
                               style={
                                 [
                                   {
-                                    "backgroundColor": "transparent",
-                                    "borderWidth": 0,
+                                    "height": 18,
+                                    "width": 18,
                                   },
                                   {
-                                    "flex": 0,
                                     "height": 18,
                                     "width": 18,
                                   },
                                 ]
                               }
-                              vbHeight={24}
-                              vbWidth={24}
-                              width={18}
-                            >
-                              <RNSVGGroup
-                                fill={null}
-                                propList={
-                                  [
-                                    "fill",
-                                  ]
-                                }
-                              >
-                                <RNSVGPath
-                                  d="M21 11.5a8.4 8.4 0 0 1-9 8.4 8.6 8.6 0 0 1-3.8-.9L3 21l1.9-5.7A8.4 8.4 0 0 1 12 3.1a8.4 8.4 0 0 1 9 8.4"
-                                  fill={
-                                    {
-                                      "payload": 4278190080,
-                                      "type": 0,
-                                    }
-                                  }
-                                  propList={
-                                    [
-                                      "stroke",
-                                      "strokeWidth",
-                                      "strokeLinecap",
-                                      "strokeLinejoin",
-                                    ]
-                                  }
-                                  stroke={
-                                    {
-                                      "type": 2,
-                                    }
-                                  }
-                                  strokeLinecap={1}
-                                  strokeLinejoin={1}
-                                  strokeWidth={2}
-                                />
-                              </RNSVGGroup>
-                            </RNSVGSvgView>
+                              tint={4286417508}
+                              tintColor="#7d8a64"
+                              type="monochrome"
+                              weight="medium"
+                            />
                           </View>
                           <Text
                             style={
@@ -6821,79 +5784,30 @@ exports[`gallery (iOS) matches the snapshot 1`] = `
                             ]
                           }
                         >
-                          <RNSVGSvgView
+                          <ViewManagerAdapter_SymbolModule
                             accessible={false}
-                            align="xMidYMid"
-                            bbHeight={14}
-                            bbWidth={14}
-                            color="#d99a2b"
-                            fill="none"
-                            focusable={false}
-                            height={14}
-                            meetOrSlice={0}
-                            minX={0}
-                            minY={0}
+                            animated={false}
+                            colors={[]}
+                            name="exclamationmark.triangle"
+                            resizeMode="scaleAspectFit"
+                            size={14}
                             style={
                               [
                                 {
-                                  "backgroundColor": "transparent",
-                                  "borderWidth": 0,
+                                  "height": 14,
+                                  "width": 14,
                                 },
                                 {
-                                  "flex": 0,
                                   "height": 14,
                                   "width": 14,
                                 },
                               ]
                             }
-                            vbHeight={17}
-                            vbWidth={17}
-                            width={14}
-                          >
-                            <RNSVGGroup
-                              fill={null}
-                              propList={
-                                [
-                                  "fill",
-                                ]
-                              }
-                            >
-                              <RNSVGGroup
-                                fill={
-                                  {
-                                    "payload": 4278190080,
-                                    "type": 0,
-                                  }
-                                }
-                                propList={
-                                  [
-                                    "stroke",
-                                    "strokeWidth",
-                                    "strokeLinecap",
-                                    "strokeLinejoin",
-                                  ]
-                                }
-                                stroke={
-                                  {
-                                    "type": 2,
-                                  }
-                                }
-                                strokeLinecap={1}
-                                strokeLinejoin={1}
-                                strokeWidth={2.2}
-                              >
-                                <RNSVGPath
-                                  d="m7.296 2.763-6.02 9.987a1.417 1.417 0 0 0 1.203 2.125h12.042a1.417 1.417 0 0 0 1.204-2.125l-6.02-9.987a1.417 1.417 0 0 0-2.41 0M8.5 6.375v2.833m0 2.834h.007"
-                                  fill={
-                                    {
-                                      "payload": 4278190080,
-                                      "type": 0,
-                                    }
-                                  }
-                                />
-                              </RNSVGGroup>
-                            </RNSVGGroup>
-                          </RNSVGSvgView>
+                            tint={4292450859}
+                            tintColor="#d99a2b"
+                            type="monochrome"
+                            weight="medium"
+                          />
                           <Text
                             accessibilityRole="alert"
                             style={
@@ -7048,7 +5962,7 @@ exports[`gallery (iOS) matches the snapshot 1`] = `
                           }
                         }
                       >
-                        StepLine · soil 24 h
+                        StepLine, soil 24 h
                       </Text>
                       <View
                         accessible={false}
@@ -7097,7 +6011,7 @@ exports[`gallery (iOS) matches the snapshot 1`] = `
                           }
                         }
                       >
-                        HourBars · light 24 h
+                        HourBars, light 24 h
                       </Text>
                       <View
                         accessible={false}
@@ -7146,7 +6060,7 @@ exports[`gallery (iOS) matches the snapshot 1`] = `
                           }
                         }
                       >
-                        LineArea · temperature 24 h (read-failed gap)
+                        LineArea, temperature 24 h (read-failed gap)
                       </Text>
                       <View
                         accessible={false}
@@ -7195,7 +6109,7 @@ exports[`gallery (iOS) matches the snapshot 1`] = `
                           }
                         }
                       >
-                        LineArea · humidity 24 h
+                        LineArea, humidity 24 h
                       </Text>
                       <View
                         accessible={false}
@@ -7244,7 +6158,7 @@ exports[`gallery (iOS) matches the snapshot 1`] = `
                           }
                         }
                       >
-                        LineArea mini · soil 7 d
+                        LineArea mini, soil 7 d
                       </Text>
                       <View
                         accessible={false}
@@ -7293,7 +6207,7 @@ exports[`gallery (iOS) matches the snapshot 1`] = `
                           }
                         }
                       >
-                        HourBars mini · light today
+                        HourBars mini, light today
                       </Text>
                       <View
                         accessible={false}
@@ -7342,7 +6256,7 @@ exports[`gallery (iOS) matches the snapshot 1`] = `
                           }
                         }
                       >
-                        RangeBar · temperature today
+                        RangeBar, temperature today
                       </Text>
                       <View
                         accessible={false}
@@ -7391,7 +6305,7 @@ exports[`gallery (iOS) matches the snapshot 1`] = `
                           }
                         }
                       >
-                        Gauge · humidity
+                        Gauge, humidity
                       </Text>
                       <View
                         style={
@@ -7898,7 +6812,7 @@ exports[`gallery (iOS) matches the snapshot 1`] = `
                           }
                         }
                       >
-                        WeekChart · this week
+                        WeekChart, this week
                       </Text>
                       <View
                         accessible={false}
@@ -8086,6 +7000,13 @@ exports[`gallery (iOS) matches the snapshot 1`] = `
           largeTitleFontFamily="Inter-Bold"
           largeTitleHideShadow={true}
           legacyTopInsetBehavior={false}
+          letterSpacing={
+            {
+              "backTitle": undefined,
+              "largeTitle": undefined,
+              "title": undefined,
+            }
+          }
           onPressHeaderBarButtonItem={[Function]}
           onPressHeaderBarButtonMenuItem={[Function]}
           pointerEvents="box-none"

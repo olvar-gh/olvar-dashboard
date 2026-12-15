@@ -12,7 +12,6 @@ afterEach(() => {
 
 describe('day queries after local midnight', () => {
   it('re-reads the ended day when the first live refresh comes after midnight', async () => {
-    // 23:59:30 in Seoul; no readings arrive, so the 60 s poll at 00:00:30 is the first refresh.
     const late = new Date('2026-11-17T14:59:30Z');
     jest.useFakeTimers({ now: late });
     const day = localDate(TZ, late);

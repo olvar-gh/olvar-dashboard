@@ -4,7 +4,6 @@ import Svg from 'react-native-svg';
 
 export type ChartFrameProps = {
   height: number;
-  /** Fixed width; without it the chart fills its parent and redraws on resize. */
   width?: number;
   accessibilityLabel?: string;
   testID?: string;

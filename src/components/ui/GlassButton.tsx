@@ -15,7 +15,6 @@ export type GlassButtonProps = {
   testID?: string;
 };
 
-/** Circular 50 px toolbar button (Figma iPhone/Glass button) for places outside the native header. */
 export function GlassButton({ icon, accessibilityLabel, onPress, size = 50, disabled = false, style, testID }: GlassButtonProps) {
   const shape = { width: size, height: size, borderRadius: size / 2 };
   return (

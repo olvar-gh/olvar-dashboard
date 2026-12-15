@@ -26,7 +26,6 @@ const RANGES = [
 
 type Range = (typeof RANGES)[number]['value'];
 
-/** The Figma iPhone components, as the iOS variants render them. */
 export function IphoneGallery({ onOpenSheet }: { onOpenSheet: () => void }) {
   const [range, setRange] = useState<Range>('24h');
   const [preset, setPreset] = useState(true);
@@ -73,7 +72,7 @@ export function IphoneGallery({ onOpenSheet }: { onOpenSheet: () => void }) {
         {native ? (
           <ListSection header="Devices">
             <ListRow icon="wifi" title="olvar-gateway" status={{ label: 'Online', live: true }} onPress={() => {}} />
-            <ListRow divider icon="cpu" title="olvar-node" subtitle="ESP32 · every minute" status={{ label: 'Offline', live: false }} />
+            <ListRow divider icon="cpu" title="olvar-node" subtitle="ESP32, every minute" status={{ label: 'Offline', live: false }} />
             <ListRow divider icon="sliders" title="Soil probe" action={<Button label="Recalibrate" variant="secondary" />} />
           </ListSection>
         ) : null}
@@ -81,9 +80,9 @@ export function IphoneGallery({ onOpenSheet }: { onOpenSheet: () => void }) {
 
       <GallerySection title="Range card">
         {native ? <Segmented accessibilityLabel="Range" options={RANGES} value={range} onChange={setRange} /> : null}
-        <RangeCard testID="range-soil" caption="Soil moisture" value="42" status="% · Getting dry" unit="%" min={0} max={100} minLabel="0%" maxLabel="100%" low={35} high={60} current={42} color={iosColors.accentBlue} />
-        <RangeCard caption="Light" value="1,240" status="lux · Just right" unit=" lux" min={0} max={4000} minLabel="0" maxLabel="4,000 lux" low={500} high={1500} current={1240} color={iosColors.accentYellow} />
-        <RangeCard caption="Temperature" value="23.4" status="°C · Just right" unit=" °C" min={10} max={35} minLabel="10 °C" maxLabel="35 °C" low={18} high={27} current={23.4} color={iosColors.accentOrange} />
+        <RangeCard testID="range-soil" caption="Soil moisture" value="42" status="%, Getting dry" unit="%" min={0} max={100} minLabel="0%" maxLabel="100%" low={35} high={60} current={42} color={iosColors.accentBlue} />
+        <RangeCard caption="Light" value="1,240" status="lux, Just right" unit=" lux" min={0} max={4000} minLabel="0" maxLabel="4,000 lux" low={500} high={1500} current={1240} color={iosColors.accentYellow} />
+        <RangeCard caption="Temperature" value="23.4" status="°C, Just right" unit=" °C" min={10} max={35} minLabel="10 °C" maxLabel="35 °C" low={18} high={27} current={23.4} color={iosColors.accentOrange} />
         <RangeCard caption="Humidity" value="-" status="Read failed at 14:02" unit="%" min={0} max={100} minLabel="0%" maxLabel="100%" low={40} high={70} current={null} color={iosColors.accentTeal} />
       </GallerySection>
 
@@ -97,7 +96,7 @@ export function IphoneGallery({ onOpenSheet }: { onOpenSheet: () => void }) {
 
       {native ? (
         <GallerySection title="Alert, action sheet and sheet">
-          <Text style={styles.note}>Last choice: {last}</Text>
+          <Text style={styles.note}>{`Last choice: ${last}`}</Text>
           <Row>
             <Button
               label="Alert"

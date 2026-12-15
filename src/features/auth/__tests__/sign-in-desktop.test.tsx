@@ -1,4 +1,3 @@
-// Jest resolves the iOS files, so the desktop variant is imported by its path.
 import { fireEvent, screen, waitFor } from '@testing-library/react-native';
 
 import { renderWithFixtures } from '@/components/shell/testing/render-app';

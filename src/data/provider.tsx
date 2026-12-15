@@ -46,10 +46,6 @@ function useNativeFocus() {
   }, []);
 }
 
-/**
- * Data layer root: QueryClient, the DataSource (Supabase or fixtures, from env), session sync
- * and live updates. Mount once at the app root; tests pass their own `source`/`queryClient`.
- */
 export function DataProvider({
   source,
   queryClient,

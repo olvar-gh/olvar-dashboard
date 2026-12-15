@@ -1,16 +1,19 @@
 import * as React from "react";
-import Svg, { G, Path } from "react-native-svg";
+import Svg, { Path } from "react-native-svg";
 import type { SvgProps } from "react-native-svg";
 const SvgUser = (props: SvgProps) => (
-  <Svg width={17} height={17} fill="none" viewBox="0 0 17 17" {...props}>
-    <G
-      stroke="currentColor"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      strokeWidth={1.8}
-    >
-      <Path d="M8.5 8.5a2.833 2.833 0 1 0 0-5.667 2.833 2.833 0 0 0 0 5.667M2.833 14.875a5.667 5.667 0 1 1 11.334 0" />
-    </G>
+  <Svg
+    width={24}
+    height={24}
+    fill="none"
+    preserveAspectRatio="none"
+    viewBox="0 0 24 24"
+    {...props}
+  >
+    <Path
+      fill="currentColor"
+      d="M6.224 20.664h11.552c1.615 0 2.375-.513 2.375-1.596 0-2.527-3.173-5.947-8.151-5.947s-8.151 3.42-8.151 5.947c0 1.083.779 1.596 2.375 1.596m-.304-1.615c-.228 0-.323-.057-.323-.228 0-1.425 2.299-4.104 6.403-4.104s6.403 2.679 6.403 4.104c0 .171-.095.228-.304.228zM12 12.038c2.242 0 4.066-1.976 4.066-4.408 0-2.394-1.824-4.294-4.066-4.294-2.223 0-4.047 1.938-4.047 4.313 0 2.413 1.824 4.389 4.047 4.389m0-1.596c-1.273 0-2.375-1.216-2.375-2.793 0-1.539 1.083-2.698 2.375-2.698 1.311 0 2.375 1.14 2.375 2.679 0 1.577-1.064 2.812-2.375 2.812"
+    />
   </Svg>
 );
 export default SvgUser;

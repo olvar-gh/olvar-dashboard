@@ -26,7 +26,6 @@ describe('isCalibrated', () => {
 
 describe('soilCardState (§5.5 matrix)', () => {
   it.each([
-    // calibrated, soil_raw, value, readFailed, notCalibrated
     [false, 2410, 'raw', false, true],
     [false, null, 'none', true, true],
     [true, 2410, 'pct', false, false],

@@ -99,7 +99,6 @@ describe('useBreakpoint', () => {
       return <Text>{`${bp.tier}:${bp.contentWidth}`}</Text>;
     }
     await render(<Probe />);
-    // jest-expo mocks the window as a 750 px wide iPhone.
     expect(screen.getByText(/^compact:/)).toBeTruthy();
   });
 });

@@ -1,6 +1,3 @@
-// Typed design tokens from the Figma variables. design/tokens.json is the
-// source of truth; src/theme/__tests__/tokens.test.ts keeps the two in sync.
-
 export const colors = {
   bg: { canvas: '#fafaf7', sidebar: '#f3f3ee' },
   surface: { card: '#ffffff' },
@@ -20,7 +17,6 @@ export const colors = {
   },
 } as const;
 
-// iOS system colours used by the iPhone frames (Apple UI kit variables).
 export const iosColors = {
   labelPrimary: '#000000',
   labelSecondary: '#3c3c4399',
@@ -105,6 +101,76 @@ export const textStyles = {
   iosFootnoteEmphasized: { family: 'Inter', weight: 600, size: 13, lineHeight: 18, letterSpacing: -0.08 },
   iosCaption1: { family: 'Inter', weight: 400, size: 12, lineHeight: 16, letterSpacing: 0 },
   iosTabLabel: { family: 'Inter', weight: 600, size: 10, lineHeight: 12, letterSpacing: -0.1 },
+  iosTitle3Emphasized: { family: 'Inter', weight: 600, size: 20, lineHeight: 25, letterSpacing: -0.45 },
+  iosCaption1Emphasized: { family: 'Inter', weight: 600, size: 12, lineHeight: 16, letterSpacing: 0 },
 } as const satisfies Record<string, TextStyleToken>;
 
 export type TextStyleName = keyof typeof textStyles;
+
+export type Mood =
+  | 'thriving'
+  | 'thirsty'
+  | 'needs_light'
+  | 'too_cold'
+  | 'too_warm'
+  | 'resting'
+  | 'uneasy'
+  | 'offline'
+  | 'no_data';
+
+export const moodColorToken = {
+  thriving: 'status/good',
+  thirsty: 'data/water',
+  needs_light: 'data/light',
+  too_cold: 'data/humidity',
+  too_warm: 'data/temp',
+  resting: 'brand/olive',
+  uneasy: 'status/warn',
+  offline: 'text/tertiary',
+  no_data: 'text/tertiary',
+} as const satisfies Record<Mood, string>;
+
+export const moodColors: Record<Mood, string> = {
+  thriving: colors.status.good,
+  thirsty: colors.data.water,
+  needs_light: colors.data.light,
+  too_cold: colors.data.humidity,
+  too_warm: colors.data.temp,
+  resting: colors.brand.olive,
+  uneasy: colors.status.warn,
+  offline: colors.text.tertiary,
+  no_data: colors.text.tertiary,
+};
+
+export const spacing = { xs: 8, sm: 12, md: 16, lg: 24 } as const;
+
+export const agentRadius = {
+  card: 20,
+  widget: 20,
+  careCard: 20,
+  readingCard: 20,
+  popover: 20,
+  bubble: 20,
+  bubbleTail: 6,
+  pill: 999,
+  iosListCard: 26,
+  pushNotification: 24,
+  drawer: 24,
+  appIcon: 9,
+} as const;
+
+export type ShadowLayer = { x: number; y: number; blur: number; color: string };
+
+export const elevation = {
+  floating: [
+    { x: 0, y: 1, blur: 2, color: '#1e22190f' },
+    { x: 0, y: 8, blur: 24, color: '#1e22191a' },
+  ],
+  sheet: [{ x: 0, y: -4, blur: 32, color: '#1e221929' }],
+  iconButtonWeb: [{ x: 0, y: 2, blur: 10, color: '#1e22190f' }],
+  cardHover: [{ x: 0, y: 12, blur: 28, color: '#1e22191f' }],
+} as const satisfies Record<string, readonly ShadowLayer[]>;
+
+export function boxShadow(layers: readonly ShadowLayer[]): string {
+  return layers.map((l) => `${l.x}px ${l.y}px ${l.blur}px 0px ${l.color}`).join(', ');
+}

@@ -1,40 +1,14 @@
-import { appTabs } from '@/components/ui';
-
-import { gatewayStatusText } from '../GatewayStatus';
-import { safeNext, sectionFor, shellTabs } from '../navigation';
+import { safeNext, signInReturnPath } from '../navigation';
 
 describe('shell navigation', () => {
-  it('maps the four Figma tabs to their route folders and URLs', () => {
-    expect(shellTabs.map((t) => [t.label, t.route, t.href, t.sf])).toEqual([
-      ['Home', '(home)', '/', 'house'],
-      ['Sensors', 'sensors', '/sensors', 'waveform.path.ecg'],
-      ['Timeline', 'timeline', '/timeline', 'clock'],
-      ['Chat', 'chat', '/chat', 'bubble.left'],
-    ]);
-    expect(shellTabs).toHaveLength(appTabs.length);
-  });
-
-  it.each([
-    ['/', 'home'],
-    ['/sensors', 'sensors'],
-    ['/timeline', 'timeline'],
-    ['/chat', 'chat'],
-    ['/settings', 'settings'],
-    ['/settings/account', 'settings'],
-    ['/calibrate', 'settings'],
-    ['/unknown', 'home'],
-  ])('%s highlights %s', (path, section) => {
-    expect(sectionFor(path)).toBe(section);
-  });
-
   describe.each([
     ['native (no origin)', undefined],
     ['web', 'https://app.olvar.test'],
   ])('sign-in return path on %s', (_name, origin) => {
     it.each([
-      ['/sensors', '/sensors'],
+      ['/profile', '/profile'],
       ['/settings/account', '/settings/account'],
-      ['/timeline?week=2026-11-16', '/timeline?week=2026-11-16'],
+      ['/?panel=mood', '/?panel=mood'],
       ['/settings#account', '/settings#account'],
       ['/sign-inx', '/sign-inx'],
     ])('keeps the in-app path %p', (next, expected) => {
@@ -77,13 +51,26 @@ describe('shell navigation', () => {
         (url: string | URL, base?: string | URL) =>
           ({ ...new RealURL(String(url), base), origin: 'https://evil.example' } as unknown as URL)
       );
-    expect(safeNext('/sensors', 'https://app.olvar.test')).toBe('/');
+    expect(safeNext('/profile', 'https://app.olvar.test')).toBe('/');
     spy.mockRestore();
   });
+});
 
-  it('describes the gateway heartbeat with the 420 s rule applied by the data layer', () => {
-    expect(gatewayStatusText(null, false)).toBe('not seen yet');
-    expect(gatewayStatusText(12, false)).toBe('12 s ago');
-    expect(gatewayStatusText(600, true)).toBe('offline · 10 min ago');
+describe('signInReturnPath', () => {
+  it('keeps the message of a signed-out link, so a push opened at /?message= survives sign in', () => {
+    expect(signInReturnPath('/', { message: '130' })).toBe('/?message=130');
+    expect(safeNext(signInReturnPath('/', { message: '130' }), 'https://app.olvar.test')).toBe('/?message=130');
+    expect(signInReturnPath('/settings/devices', {})).toBe('/settings/devices');
+    expect(signInReturnPath('/', { message: '7', panel: 'mood' })).toBe('/?panel=mood&message=7');
+  });
+
+  it('gives no return path for a bare home visit and never carries next or dev controls', () => {
+    expect(signInReturnPath('/', {})).toBeNull();
+    expect(signInReturnPath('/', { next: '/profile', session: 'signed-out', scenario: 'thirsty', fixture: 'offline' })).toBeNull();
+    expect(signInReturnPath('/settings/check-ins', { session: 'signed-out' })).toBe('/settings/check-ins');
+  });
+
+  it('encodes values and repeats array params', () => {
+    expect(signInReturnPath('/', { message: ['1', '2'], panel: 'a b&c' })).toBe('/?panel=a%20b%26c&message=1&message=2');
   });
 });

@@ -1,5 +1,5 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 22 22" fill="none">
-<g>
-<path d="M13.75 16.5L8.25 11L13.75 5.5" stroke="#646A5C" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" />
+<svg preserveAspectRatio="none" overflow="visible" style="display: block;" width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+<g id="chevron.left">
+<path id="chevron.left_2" d="M7.288 12C7.288 12.304 7.402 12.589 7.649 12.836L14.888 19.904C15.078 20.113 15.344 20.208 15.648 20.208C16.256 20.208 16.712 19.733 16.712 19.144C16.712 18.84 16.598 18.574 16.389 18.365L9.872 12L16.389 5.635C16.598 5.426 16.712 5.16 16.712 4.856C16.712 4.267 16.256 3.792 15.648 3.792C15.344 3.792 15.078 3.887 14.888 4.096L7.649 11.164C7.402 11.411 7.288 11.677 7.288 12Z" fill="#646A5C"/>
 </g>
 </svg>

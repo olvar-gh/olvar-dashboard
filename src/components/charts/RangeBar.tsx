@@ -7,13 +7,10 @@ import { Label, textWidth } from './parts';
 import { clamp, formatTick, linear, type Band } from './scales';
 
 export type RangeBarProps = {
-  /** Scale ends, for example 10–35 °C. */
   min: number;
   max: number;
-  /** Target range from the effective thresholds. */
   band?: Band | null;
   bandLabel?: string;
-  /** Today's low and high; null when no readings yet. */
   low?: number | null;
   high?: number | null;
   value: number | null;
@@ -24,7 +21,6 @@ export type RangeBarProps = {
   testID?: string;
 };
 
-// Home temperature card (Figma 226:7619): 10 px track, 16 px knob, labels below.
 const PAD = 12;
 const TRACK = 10;
 const TRACK_Y = 24;

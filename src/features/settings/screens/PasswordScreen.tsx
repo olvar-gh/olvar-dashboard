@@ -7,7 +7,6 @@ import { usePasswordForm } from '../hooks';
 import { PASSWORD_MIN } from '../model';
 import { useBackIfFocused } from './useBackIfFocused';
 
-/** iPhone Change Password: current, new and confirm rows; re-authenticates before the change. */
 export function PasswordScreen() {
   const back = useBackIfFocused();
   const f = usePasswordForm({ confirm: true });

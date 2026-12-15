@@ -8,7 +8,6 @@ export type ConfirmOptions = {
   destructive?: boolean;
 };
 
-/** Native iOS alert (Figma iPhone/Alert): Cancel plus one action. Resolves true when the action is chosen. */
 export function confirmAlert({ title, message, confirmLabel, cancelLabel = 'Cancel', destructive = false }: ConfirmOptions): Promise<boolean> {
   return new Promise((resolve) => {
     Alert.alert(
@@ -31,7 +30,6 @@ export type ActionSheetOptions = {
   cancelLabel?: string;
 };
 
-/** Native iOS action sheet. Resolves the chosen option index, or null on cancel. */
 export function showActionSheet({ title, message, options, destructiveIndex, cancelLabel = 'Cancel' }: ActionSheetOptions): Promise<number | null> {
   return new Promise((resolve) => {
     if (Platform.OS === 'ios') {

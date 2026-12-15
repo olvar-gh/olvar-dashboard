@@ -1,7 +1,7 @@
 import { screen } from 'expo-router/testing-library';
 
 import { renderApp } from '../testing/render-app';
-import { pushedStackOptions } from '../TabStack';
+import { pushedStackOptions, sheetOptions } from '../stackOptions';
 
 type State = { routes: { name: string; state?: State }[]; index?: number };
 
@@ -33,11 +33,26 @@ describe('pushed stacks', () => {
     ).not.toHaveProperty('unstable_headerLeftItems');
   });
 
-  it.each(['/calibrate', '/settings/account'])('a deep link to %s opens over the tabs', async (url) => {
+  it('presents panels as form sheets with a grabber and the given detents', () => {
+    expect(sheetOptions([1])).toMatchObject({
+      presentation: 'formSheet',
+      sheetGrabberVisible: true,
+      sheetAllowedDetents: [1],
+      headerShown: false,
+    });
+  });
+
+  it.each([
+    ['/calibrate', 'calibration', 'calibrate'],
+    ['/settings/account', 'account-screen', 'settings'],
+    ['/mood', 'mood-panel', 'mood'],
+    ['/care', 'care-panel', 'care'],
+    ['/profile', 'profile-panel', 'profile'],
+  ])('a deep link to %s opens over the conversation', async (url, testID, route) => {
     const app = await renderApp(url);
-    expect((await screen.findAllByTestId(url === '/calibrate' ? 'calibration' : 'account-screen')).length).toBeGreaterThan(0);
+    expect((await screen.findAllByTestId(testID)).length).toBeGreaterThan(0);
     const names = routeNames(appStack(app.getRouterState() as State));
-    expect(names[0]).toBe('(tabs)');
-    expect(names[names.length - 1]).toBe(url === '/calibrate' ? 'calibrate' : 'settings');
+    expect(names[0]).toBe('index');
+    expect(names[names.length - 1]).toBe(route);
   });
 });

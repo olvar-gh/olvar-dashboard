@@ -6,19 +6,16 @@ import { keys } from '../keys';
 import { useLatestReadings } from './latest';
 import { usePlant } from './plant';
 
-/** The last readings for the stability check, newest first; refreshed on every `readings` signal. */
 export function useCalibrationReadings() {
   return useLatestReadings(STABLE_COUNT);
 }
 
-/** Everything that carries soil %, which the server recomputes from the current calibration. */
 export function invalidateSoilDerived(qc: QueryClient) {
-  for (const root of ['latest', 'readings', 'hourly', 'daily', 'status', 'day']) {
+  for (const root of ['latest', 'readings', 'hourly', 'daily', 'status', 'day', 'care-overview', 'mood']) {
     void qc.invalidateQueries({ queryKey: [root] });
   }
 }
 
-/** Writes dry/wet raw (server rule `dry > wet + 100`, error 23514) and re-reads everything soil % touches. */
 export function useSaveCalibration() {
   const source = useDataSource();
   const qc = useQueryClient();

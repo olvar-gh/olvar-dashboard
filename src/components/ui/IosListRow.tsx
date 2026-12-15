@@ -8,28 +8,22 @@ export type IosListAccessory = 'chevron' | 'toggle' | 'check' | 'none';
 
 export type IosListRowProps = {
   label: string;
-  /** Lines the label may wrap to before it is truncated. */
   labelLines?: number;
   subtitle?: string;
   value?: string;
   icon?: IconName;
-  /** Icon tile fill; Figma recolours it per meaning. */
   iconTint?: string;
   accessory?: IosListAccessory;
-  /** For `toggle`. */
   on?: boolean;
   onToggle?: (on: boolean) => void;
   onPress?: () => void;
-  /** Coloured dot before the value (live / offline). */
   valueDot?: string;
-  /** Extra control before the accessory, e.g. a small Button. */
   trailing?: ReactNode;
   separator?: boolean;
   disabled?: boolean;
   testID?: string;
 };
 
-/** Inset grouped row, Body 17 (Figma iPhone/List row). */
 export function IosListRow({
   label,
   labelLines = 1,
@@ -78,7 +72,6 @@ export function IosListRow({
             disabled={disabled}
             trackColor={{ true: iosColors.accentGreen, false: iosColors.fillTertiary }}
             thumbColor={colors.surface.card}
-            // react-native-web paints the "on" thumb teal unless activeThumbColor is set; RN's types omit the prop.
             {...({ activeThumbColor: colors.surface.card } as object)}
           />
         ) : null}

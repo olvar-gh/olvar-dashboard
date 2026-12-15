@@ -22,7 +22,6 @@ function IosSheet() {
   return <CalibrationSheet w={useCalibrationWizard()} onSaved={() => {}} />;
 }
 
-/** Opens and closes the screen inside one data provider, like reopening it in the app. */
 function Reopenable({ children }: { children: React.ReactNode }) {
   const [open, setOpen] = useState(true);
   return (
@@ -37,8 +36,6 @@ function Reopenable({ children }: { children: React.ReactNode }) {
 
 beforeEach(() => jest.clearAllMocks());
 
-// A query client's cache holds a gcTime timer (5 min by default) per query and mutation, which
-// would keep Jest running long after the tests. Unmount first, then empty every client made here.
 const clients: QueryClient[] = [];
 function track(client: QueryClient): QueryClient {
   clients.push(client);
@@ -61,7 +58,7 @@ describe('reopening', () => {
     await addReadings(source, [2900, 2900, 2900]);
     await fireEvent.press(screen.getByRole('button', { name: 'toggle' }));
     expect(await screen.findByText('2,900', {}, WAIT)).toBeTruthy();
-    expect(screen.getByText(/Waiting for fresh readings · 0 of 3/)).toBeTruthy();
+    expect(screen.getByText(/Waiting for fresh readings, 0 of 3/)).toBeTruthy();
     expect(screen.getByTestId('calibration-primary')).toBeDisabled();
     expect(screen.queryByText(/^Stable/)).toBeNull();
   });
@@ -102,7 +99,7 @@ describe('retry after the first readings request failed', () => {
     expect(await screen.findByText(/Couldn’t load the soil sensor/, {}, WAIT)).toBeTruthy();
     fail = false;
     await fireEvent.press(screen.getByRole('button', { name: /Try Again|Retry/ }));
-    expect(await screen.findByText(/Waiting for fresh readings · 0 of 3/, {}, WAIT)).toBeTruthy();
+    expect(await screen.findByText(/Waiting for fresh readings, 0 of 3/, {}, WAIT)).toBeTruthy();
     expect(screen.queryByRole('progressbar')).toBeNull();
     source.stop();
   });
@@ -122,7 +119,7 @@ describe('reopening with the production query client', () => {
     const fetches = jest.spyOn(source, 'getLatestReadings');
     await fireEvent.press(screen.getByRole('button', { name: 'toggle' }));
     await fireEvent.press(screen.getByRole('button', { name: 'toggle' }));
-    expect(await screen.findByText(/Waiting for fresh readings · 0 of 3/, {}, WAIT)).toBeTruthy();
+    expect(await screen.findByText(/Waiting for fresh readings, 0 of 3/, {}, WAIT)).toBeTruthy();
     expect(screen.queryByRole('progressbar')).toBeNull();
     expect(fetches).toHaveBeenCalled();
   });
@@ -140,16 +137,14 @@ describe('retake', () => {
     await addReadings(source, [2900, 2900, 2900]);
     await waitFor(() => expect(primary()).toBeEnabled(), WAIT);
     await fireEvent.press(primary());
-    // The handler awaits the alert, which stays open until `confirm` runs.
     void fireEvent.press(await screen.findByTestId('step-dry'));
     await waitFor(() => expect(confirm).toBeDefined());
 
-    // Three stable readings arrive while the alert is still open.
     await addReadings(source, [2950, 2950, 2950]);
     await screen.findByText('2,950', {}, WAIT);
     await act(async () => confirm!());
 
-    expect(await screen.findByText(/Waiting for fresh readings · 0 of 3/)).toBeTruthy();
+    expect(await screen.findByText(/Waiting for fresh readings, 0 of 3/)).toBeTruthy();
     expect(screen.getByText('Capture Dry Reading')).toBeTruthy();
     expect(primary()).toBeDisabled();
   });

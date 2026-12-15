@@ -8,10 +8,6 @@ import { colors, typography, useBreakpoint } from '@/theme';
 import { BrandPanel } from './BrandPanel';
 import { useSignInForm } from './useSignInForm';
 
-/**
- * Desktop sign in (Figma 227:10075 / 227:10095): brand panel, then the 360 px form centred in the
- * rest of the window. "Create an account" and "Forgot password?" are deferred and not rendered.
- */
 export function SignInScreen() {
   const bp = useBreakpoint();
   const form = useSignInForm();
@@ -82,7 +78,6 @@ export function SignInScreen() {
 const styles = StyleSheet.create({
   root: { flexGrow: 1, flexDirection: 'row', backgroundColor: colors.bg.canvas },
   formArea: { flex: 1, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 16, paddingVertical: 48 },
-  // Room for the deferred links row (16 px + 20 px gap), so the form sits where the Figma frames centre it.
   formSlot: { paddingBottom: 36, maxWidth: '100%' },
   form: { maxWidth: '100%', gap: 20 },
   heading: { gap: 6 },

@@ -22,15 +22,11 @@ import {
 } from './scales';
 
 export type WeekChartProps = {
-  /** First local date of the week (plant time zone). */
   weekStart: LocalDate;
   timeZone: string;
-  /** Soil % per hour (`readings_hourly_v`); plotted on the labelled axis. */
   soil: readonly SeriesPoint[];
-  /** Temperature per hour; scaled to its own range, without an axis. */
   temperature: readonly SeriesPoint[];
   waterLine?: Threshold | null;
-  /** Highlights this day's label. */
   today?: LocalDate;
   height?: number;
   width?: number;
@@ -39,7 +35,6 @@ export type WeekChartProps = {
   testID?: string;
 };
 
-// Timeline "This week" chart (Figma 227:8509, 1062 × 228).
 const INSET = { left: 43, right: 8, top: 8, bottom: 27, labelGap: 10.6 };
 
 export function WeekChart({
@@ -190,10 +185,6 @@ export function WeekChart({
 const DAY_LABEL_SIZE = 11;
 const DAY_LABEL_GAP = 6;
 
-/**
- * Day labels that fit their slot: "Mon 10", then "Mon", then "10" on narrow
- * charts (an iPhone Timeline card), so neighbours never overlap.
- */
 export function dayLabels(days: readonly WeekDay[], slot: number): string[] {
   const variants = [
     days.map((d) => d.label),
@@ -204,7 +195,6 @@ export function dayLabels(days: readonly WeekDay[], slot: number): string[] {
   return variants.find(fits) ?? variants[variants.length - 1];
 }
 
-/** Temperature has no axis; padding keeps its curve in the middle band like the design. */
 function paddedExtent(values: readonly number[]): [number, number] {
   if (!values.length) return [15, 30];
   const lo = Math.min(...values);

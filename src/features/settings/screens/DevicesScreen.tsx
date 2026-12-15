@@ -15,7 +15,6 @@ const TINTS: Record<DeviceRowModel['key'], string> = {
   climate: iosColors.accentOrange,
 };
 
-/** iPhone Devices (Figma 155:3506): the gateway, then the sensor node and its probes with live status. */
 export function DevicesScreen() {
   const router = useRouter();
   const d = useDeviceRows();
@@ -23,7 +22,6 @@ export function DevicesScreen() {
     <IosListRow
       key={r.key}
       label={r.short.title}
-      // The climate part name wraps beside a long status ("Read failed 14:00") on a 375 pt screen.
       labelLines={r.key === 'climate' ? 2 : 1}
       subtitle={r.short.subtitle}
       icon={r.icon}

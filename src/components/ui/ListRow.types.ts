@@ -10,10 +10,9 @@ export type ListRowProps = {
   subtitle?: string;
   icon?: IconName;
   status?: ListRowStatus;
-  /** Trailing control, usually a small secondary Button. */
   action?: ReactNode;
-  /** Top hairline; on for every row after the first. */
   divider?: boolean;
+  wrap?: boolean;
   onPress?: () => void;
   style?: StyleProp<ViewStyle>;
   testID?: string;

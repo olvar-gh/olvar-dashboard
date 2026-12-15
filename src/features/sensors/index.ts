@@ -1,1 +1,0 @@
-export { SensorsScreen } from './SensorsScreen';

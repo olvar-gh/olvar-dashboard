@@ -24,14 +24,12 @@ export async function renderWithData<T>(hook: () => T, options: FixtureSourceOpt
   return { ...rendered, source, queryClient, handlers };
 }
 
-/** Advances fake timers and lets queries settle. */
 export async function advance(ms: number) {
   await act(async () => {
     await jest.advanceTimersByTimeAsync(ms);
   });
 }
 
-/** Steps fake time 10 ms at a time (TanStack schedules notifications on timers) until `check` passes. */
 export async function settle(check: () => boolean, rounds = 50) {
   for (let i = 0; i < rounds && !check(); i++) await advance(10);
   if (!check()) throw new Error('did not settle');

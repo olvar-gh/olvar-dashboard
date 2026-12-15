@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, type ComponentRef } from 'react';
 import { View } from 'react-native';
 
+import { useReduceMotion } from '@/components/motion';
 import { useLatest, usePlant, useThresholds } from '@/data';
 
 import { CareTargetsCard } from './CareTargetsCard';
@@ -10,21 +11,22 @@ import { SettingsFrame } from './SettingsFrame';
 
 type Section = 'plant' | 'care' | 'devices';
 
-/** Desktop Settings: the plant, care-target and device cards on one page; the nav scrolls to a card. */
+export function sectionScrollBehavior(reduceMotion: boolean): ScrollBehavior {
+  return reduceMotion ? 'instant' : 'smooth';
+}
+
 export function SettingsOverview({ active }: { active: Section }) {
   const care = useRef<ComponentRef<typeof View>>(null);
   const devices = useRef<ComponentRef<typeof View>>(null);
-  // The cards above the target start as skeletons, so scroll again once they first hold their real
-  // height. Later refetches (after a save) must not move the page.
   const pending = [usePlant(), useThresholds(), useLatest()].some((q) => q.isPending);
   const laidOut = useRef(false);
+  const behavior = sectionScrollBehavior(useReduceMotion());
   const scrollToActive = useCallback(() => {
     const target = active === 'care' ? care.current : active === 'devices' ? devices.current : null;
-    // On web a View ref is the DOM element.
     const el = target as unknown as { scrollIntoView?: (o: ScrollIntoViewOptions) => void } | null;
-    if (el?.scrollIntoView) el.scrollIntoView({ block: 'start', behavior: 'smooth' });
-    else if (active === 'plant') globalThis.scrollTo?.({ top: 0, behavior: 'smooth' });
-  }, [active]);
+    if (el?.scrollIntoView) el.scrollIntoView({ block: 'start', behavior });
+    else if (active === 'plant') globalThis.scrollTo?.({ top: 0, behavior });
+  }, [active, behavior]);
   useEffect(scrollToActive, [scrollToActive]);
   useEffect(() => {
     if (pending || laidOut.current) return;

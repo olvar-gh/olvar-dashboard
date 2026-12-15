@@ -9,14 +9,30 @@ No EAS service is used: no EAS Build, Submit, Hosting or Workflows, and there is
 
 Every step below runs under your own accounts. The repository holds no credentials. CI only builds and checks the web export; it deploys nothing.
 
+## Order: deploy the gateway first
+
+The Agent space (v0.2.0) needs the gateway's v0.2.0 backend. Deploy in this order, as olvar-gateway's
+`docs/DEPLOY.md` describes:
+
+1. Gateway migrations (`supabase db push`): the additive agent tables, views and functions. v0.1.0 data and chat
+   history stay readable.
+2. Gateway Edge Functions (`chat`, `care-log`, `agent-tick`) and their secrets (Anthropic key, agent tick secret,
+   optional APNs and VAPID values), plus the two Vault entries for the pg_cron job.
+3. This dashboard: the web export on Cloudflare Pages and the iOS build.
+
+A v0.2.0 dashboard against a v0.1.0 backend fails on the missing views and functions; a v0.1.0 dashboard keeps
+working against the v0.2.0 backend. The generated types in `src/data/database.types.ts` name the gateway commit
+they were generated from (`GatewayRevision`); CI checks them with `scripts/sync-types.sh --check`.
+
 ## What the repository already does
 
 | Piece | Where | What it does |
 | --- | --- | --- |
-| CI | `.github/workflows/ci.yml` | On every PR and push to `main`: lint, typecheck and Jest. Then it exports the web build with fixtures, runs `scripts/check-web-export.js` and `scripts/smoke-pages.sh`, and uploads `dist/` as the `web-dist` artifact. |
+| CI | `.github/workflows/ci.yml` | On every PR and push to `main`: no em dashes or middle dots, lint, typecheck and Jest; the pinned gateway types (`scripts/sync-types.sh --check`); the Playwright suite on the fixtures build (without the macOS visual baselines). Then it exports the web build with fixtures, runs `scripts/check-web-export.js` and `scripts/smoke-pages.sh`, and uploads `dist/` as the `web-dist` artifact. |
 | SPA fallback | none needed | Cloudflare Pages serves `index.html` for any unknown path as long as the output has no top-level `404.html`, so deep links like `/settings/devices` work. Do not add a `_redirects` rule like `/* /index.html 200`: Pages flags it as an infinite loop and ignores it. |
 | Response headers | `public/_headers` | Expo copies this file to `dist/_headers`. It sets security headers only. Caching stays at Pages' default (`max-age=0, must-revalidate`, with ETags), so a new deploy shows up right away. When a later deploy removes a bundle URL, Pages answers it with the SPA fallback `index.html`. Under a long-lived cache rule, a browser would keep that HTML in place of the script, even after a rollback restores the bundle. |
-| Export check | `scripts/check-web-export.js` | Part of the Pages build command, so a failing check stops the publish. It reads the build env the way the production export does (process env, then `.env.production.local`, `.env.local`, `.env.production`, `.env`). It validates that env with the app's own `parseEnv` (`src/env.ts`), so an unknown `EXPO_PUBLIC_DATA_SOURCE`, a malformed Supabase URL or a missing value fails the build instead of the app's startup. On top of that, it fails if `EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY` is set but does not start with `sb_publishable_` (this catches secret and legacy JWT keys). It also fails if the export has no `index.html`, has a `404.html`, has an `index.html` rewrite rule, is missing `_headers`, or contains an `sb_secret_` key. |
+| Export check | `scripts/check-web-export.js` | Part of the Pages build command, so a failing check stops the publish. It reads the build env the way the production export does (process env, then `.env.production.local`, `.env.local`, `.env.production`, `.env`). It validates that env with the app's own `parseEnv` (`src/env.ts`), so an unknown `EXPO_PUBLIC_DATA_SOURCE`, a malformed Supabase URL or a missing value fails the build instead of the app's startup. On top of that, it fails if `EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY` is set but does not start with `sb_publishable_` (this catches secret and legacy JWT keys). It also fails if the export has no `index.html`, has a `404.html`, has an `index.html` rewrite rule, is missing `_headers`, has no `sw.js` that handles `push` and `notificationclick`, or contains an `sb_secret_` key, an Anthropic key or host, or a private key. When `EXPO_PUBLIC_VAPID_PUBLIC_KEY` is set it must be a 65-byte P-256 public key, so a VAPID private key put there by mistake fails the build. |
+| Service worker | `public/sw.js` | Copied to `dist/sw.js` and served from the site root. It shows Web Push messages with the gateway's payload and focuses or opens the app at the message on click. |
 | Node version | `.node-version` | Node 24, read by both CI and the Cloudflare Pages build image. |
 | iOS release build | `scripts/ios-release.js` (`npm run ios:release`, `npm run ios:archive`) | Checks Xcode and the build env, then builds Release on this Mac. See [iOS](#ios-local-release-build-on-the-mac-mini). |
 | Export compliance | `app.json` → `ios.config.usesNonExemptEncryption: false` | TestFlight does not ask the encryption question for every build. The app only uses standard HTTPS. |
@@ -32,6 +48,7 @@ Expo inlines every `EXPO_PUBLIC_*` value into the bundle **at build time**. Thes
 | `EXPO_PUBLIC_DATA_SOURCE` | `supabase` for real data, `fixtures` for demo data. With `fixtures`, the two Supabase values are not needed. |
 | `EXPO_PUBLIC_SUPABASE_URL` | The project URL, `https://<project-ref>.supabase.co` (Supabase → Project Settings → API). |
 | `EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY` | The **publishable** key, which starts with `sb_publishable_`. |
+| `EXPO_PUBLIC_VAPID_PUBLIC_KEY` | Optional, web only: the gateway's `VAPID_PUBLIC_KEY` (base64url). Empty means no Web Push; the Notifications settings then say push is not set up, and in-app banners still work. Never the private key. |
 
 > **Never use the secret key (`sb_secret_…`) or the legacy `service_role` key here.** Anything you put here ships to every browser and phone. `src/env.ts` refuses to start with an `sb_secret_` key, and CI fails if one appears in the web export.
 
@@ -182,6 +199,49 @@ You can also archive entirely from the Xcode UI (`xed ios`, then **Product → A
 
 Export compliance is already answered in `app.json` (`usesNonExemptEncryption: false`), so TestFlight does not ask about encryption for each build.
 
+## Push notifications
+
+Proactive messages are written by the gateway's `agent-tick` function and pushed by it; the dashboard only
+registers where to send them (`push_subscriptions`) and shows them. Without the gateway's APNs or VAPID secrets,
+the gateway skips that channel and the app still shows new messages in the conversation and as in-app banners.
+
+### iOS (APNs)
+
+1. In Apple Developer, enable **Push Notifications** for the App ID `app.olvar.dashboard` and create an APNs
+   authentication key. Its values go into the gateway's secrets (`APNS_KEY_ID`, `APNS_TEAM_ID`,
+   `APNS_PRIVATE_KEY`, `APNS_TOPIC`, `APNS_ENV`), never into this repository.
+2. The app already declares the push entitlement and the `remote-notification` background mode through the
+   `expo-notifications` plugin in `app.json`. After changing plugins, build with `npm run ios:release -- --clean`.
+3. Builds installed from Xcode use development tokens: set `APNS_ENV=sandbox` on the gateway. TestFlight and App
+   Store builds use production tokens (`APNS_ENV=production`).
+4. In the app: Settings, Notifications, Allow notifications. The system alert appears only then. The device token is
+   registered with the gateway on grant and refresh and removed on sign out.
+5. To try the in-app banner without a server, use the development build's dev menu ('Send test notification'), or
+   send a payload to the Simulator: `xcrun simctl push booted app.olvar.dashboard payload.apns` with the contract's
+   keys (`plant_id`, `message_id`, category `MESSAGE`, `CARE_PROMPT` or `CARE_PROMPT_REMIND`).
+
+### Web (VAPID)
+
+1. Generate the key pair once in the gateway (`npx web-push generate-vapid-keys --json`) and set
+   `VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY` and `VAPID_SUBJECT` as gateway secrets.
+2. Set only the public key as `EXPO_PUBLIC_VAPID_PUBLIC_KEY` in the Pages build variables and redeploy.
+3. In the browser: Settings, Notifications, Allow notifications. A blocked permission is shown with 'Try again';
+   unblock it in the site settings first.
+
+## App icon
+
+iOS uses the Icon Composer file `assets/olvar.icon` (white Olvar mark on sage `#7D8A64`), edited only in Icon
+Composer and copied in unchanged. The web favicon, the PNG app icon, the splash mark and the notification icon are
+generated from the same mark:
+
+```bash
+node scripts/make-icons.js           # writes assets/images/icon.png, favicon.png, splash-icon.png, notification-icon.png
+node scripts/make-icons.js --check   # exits 1 when a committed PNG differs from what it would write
+```
+
+After replacing `assets/olvar.icon`, run the script, commit the PNGs, and build iOS again (the Simulator and the
+home screen cache icons: delete the app first to see the new one).
+
 ## Verify locally before you deploy
 
 These commands need no accounts:
@@ -192,6 +252,9 @@ npm run lint && npm run typecheck && npm test
 export EXPO_PUBLIC_DATA_SOURCE=fixtures   # for the export and the checker alike
 npx expo export -p web
 node scripts/check-web-export.js dist
-scripts/smoke-pages.sh dist   # Cloudflare's local Pages server (wrangler pages dev); checks deep links and that the fallback is not cached long-term; fails if the port is taken
+scripts/smoke-pages.sh dist   # Cloudflare's local Pages server (wrangler pages dev); checks deep links, panel URLs, the service worker and that the fallback is not cached long-term; fails if the port is taken
+npm run test:e2e              # Playwright on the fixtures build (e2e/README.md)
+ref=$(sed -n "s/^export type GatewayRevision = '\(.*\)'$/\1/p" src/data/database.types.ts)
+scripts/sync-types.sh --check "$ref"   # the generated types match the pinned gateway commit
 npm run ios:archive -- --dry-run   # on the Mac mini: checks Xcode and .env.production.local, prints the build commands, builds nothing (ios:release also needs the iPhone connected)
 ```

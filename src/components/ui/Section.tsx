@@ -3,7 +3,6 @@ import { StyleSheet, Text, View, type StyleProp, type ViewStyle } from 'react-na
 
 import { iosColors, typography } from '@/theme';
 
-/** Grouped list section header (Figma iPhone/Section header). */
 export function SectionHeader({ label }: { label: string }) {
   return (
     <View style={styles.header}>
@@ -14,7 +13,6 @@ export function SectionHeader({ label }: { label: string }) {
   );
 }
 
-/** Grouped list help text (Figma iPhone/Section footer). */
 export function SectionFooter({ children }: { children: ReactNode }) {
   return (
     <View style={styles.footer}>
@@ -30,7 +28,6 @@ export type ListSectionProps = {
   style?: StyleProp<ViewStyle>;
 };
 
-/** Inset grouped list: header, rounded white rows, footer (Figma iPhone/List section). */
 export function ListSection({ header, footer, children, style }: ListSectionProps) {
   return (
     <View style={style}>

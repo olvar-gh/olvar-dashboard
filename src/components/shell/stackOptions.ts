@@ -1,12 +1,11 @@
-import type { Stack } from 'expo-router';
+import { router, type Stack } from 'expo-router';
 import type { ComponentProps } from 'react';
 
 import { iosGroupedBackground } from '@/components/ui/color';
-import { iosColors, typography } from '@/theme';
+import { colors, iosColors, typography } from '@/theme';
 
 type StackOptions = NonNullable<ComponentProps<typeof Stack>['screenOptions']>;
 
-/** Native iOS header defaults: large title over the scroll view, Liquid Glass bar, minimal back button. */
 export const nativeStackOptions = {
   headerLargeTitle: true,
   headerTransparent: true,
@@ -18,3 +17,29 @@ export const nativeStackOptions = {
   contentStyle: { backgroundColor: iosGroupedBackground },
 } satisfies StackOptions;
 
+export function sheetOptions(detents: readonly number[]) {
+  return {
+    headerShown: false,
+    presentation: 'formSheet',
+    sheetGrabberVisible: true,
+    sheetAllowedDetents: [...detents],
+    sheetInitialDetentIndex: 0,
+    contentStyle: { backgroundColor: colors.bg.canvas },
+  } satisfies StackOptions;
+}
+
+const backItems = () => [
+  {
+    type: 'button' as const,
+    label: 'Back',
+    icon: { type: 'sfSymbol' as const, name: 'chevron.left' as const },
+    onPress: () => router.back(),
+  },
+];
+
+type ScreenOptionsArgs = { route: { key?: string }; navigation: { getState: () => { routes: { key: string }[] } } };
+
+export function pushedStackOptions({ route, navigation }: ScreenOptionsArgs) {
+  const first = navigation.getState().routes[0]?.key === route.key;
+  return first ? { ...nativeStackOptions, unstable_headerLeftItems: backItems } : nativeStackOptions;
+}

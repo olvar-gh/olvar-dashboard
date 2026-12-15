@@ -7,7 +7,6 @@ import { usePlant } from './plant';
 
 export { mergeThresholds, targetBand } from '../thresholds';
 
-/** Effective threshold numbers for target bands and care targets (never used to judge a value). */
 export function useThresholds() {
   const source = useDataSource();
   const plant = usePlant().data;

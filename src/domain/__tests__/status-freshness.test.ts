@@ -46,7 +46,6 @@ describe('statusRefetchDelayMs', () => {
   });
 
   it('is re-armed from each fetched row', () => {
-    // Fetch at t=60 returns a reading from t=60: the deadline moves to t=245.
     const first = statusRefetchDelayMs(latest, at(60));
     const rearmed = statusRefetchDelayMs(at(60).toISOString(), at(60));
     expect(first).toBe(125_000);

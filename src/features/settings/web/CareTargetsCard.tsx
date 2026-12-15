@@ -8,7 +8,6 @@ import { useCareTargets } from '../hooks';
 import { formatNow, formatRange, METRICS, okRange, speciesName, usesPreset, type MetricConfig } from '../model';
 import { RangeTrack } from '../RangeTrack';
 
-/** Desktop "Care targets" card: the preset switch, then one row per metric with its ideal range. */
 export function CareTargetsCard() {
   const c = useCareTargets({ keep: true });
   const p = c.plant.data;
@@ -30,7 +29,6 @@ export function CareTargetsCard() {
     if (ok) await c.applyPreset();
   };
 
-  // Save and Cancel sit under the rows, so the header keeps room for the switch at 320 px.
   const actions = (
     <>
       {!c.open && !c.presetOn ? (
@@ -45,7 +43,6 @@ export function CareTargetsCard() {
           disabled={c.saving}
           trackColor={{ true: colors.brand.olive, false: colors.border.subtle }}
           thumbColor={colors.surface.card}
-          // react-native-web paints the "on" thumb teal unless activeThumbColor is set; RN's types omit the prop.
           {...({ activeThumbColor: colors.surface.card } as object)}
           testID="care-preset"
         />
@@ -91,7 +88,7 @@ export function CareTargetsCard() {
             <Button label="Save ranges" onPress={() => void c.save()} loading={c.saving} testID="care-save" />
           </View>
         ) : null}
-        <Text style={styles.footer}>Ranges set the target bands on the Sensors and Timeline charts. Readings arrive every 60 s.</Text>
+        <Text style={styles.footer}>{"Ranges set the ideal bands on the How I feel charts and your plant's mood. Readings arrive every minute."}</Text>
       </View>
     </Card>
   );

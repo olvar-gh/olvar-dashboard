@@ -7,13 +7,11 @@ import { Label } from './parts';
 import { clamp, formatTick, type Band } from './scales';
 
 export type GaugeProps = {
-  /** Null (read failed / no data) draws the empty track only. */
   value: number | null;
   min?: number;
   max?: number;
   band?: Band | null;
   color?: string;
-  /** Arc width; the height leaves room for the end markers below the arc. */
   width?: number;
   showLabels?: boolean;
   accessibilityLabel?: string;
@@ -22,10 +20,8 @@ export type GaugeProps = {
 
 const STROKE = 10;
 const LABELS = 18;
-// Room for the 7 px value marker and its 3 px stroke at the arc ends.
 const MARKER_REACH = 8.5;
 
-/** Point on the half circle for a 0–1 fraction, from the left end over the top to the right. */
 export function arcPoint(cx: number, cy: number, r: number, fraction: number): [number, number] {
   const angle = Math.PI * (1 - clamp(fraction, 0, 1));
   return [cx + r * Math.cos(angle), cy - r * Math.sin(angle)];
@@ -37,7 +33,6 @@ export function arcPath(cx: number, cy: number, r: number, from: number, to: num
   return `M${x0},${y0}A${r},${r} 0 0 1 ${x1},${y1}`;
 }
 
-/** Half-circle gauge from the Home humidity card (Figma 226:7644). */
 export function Gauge({
   value,
   min = 0,

@@ -1,8 +1,4 @@
 #!/usr/bin/env bash
-# Serves a web export with Cloudflare's local Pages server (no login) and checks that deep links
-# fall back to index.html and that the fallback HTML is never cached long-term.
-#
-#   scripts/smoke-pages.sh [dist] [port]
 set -euo pipefail
 
 dir=${1:-dist}
@@ -10,7 +6,6 @@ port=${2:-8788}
 base="http://localhost:$port"
 log=$(mktemp)
 
-# A server already on the port would answer the probes instead of the one started here.
 if curl -s -o /dev/null --max-time 2 "$base/" || [[ $? -ne 7 ]]; then
   echo "✗ port $port is already in use; stop that server or pass another port" >&2
   exit 1
@@ -18,7 +13,7 @@ fi
 
 npx -y wrangler@4.164.0 pages dev "$dir" --port "$port" >"$log" 2>&1 &
 server=$!
-trap 'kill "$server" 2>/dev/null || true; rm -f "$log" "$log.headers"' EXIT
+trap 'kill "$server" 2>/dev/null || true; rm -f "$log" "$log.headers" "$log.sw"' EXIT
 
 ready=0
 for _ in $(seq 1 90); do
@@ -40,7 +35,7 @@ if [[ $ready != 1 ]]; then
 fi
 
 fail=0
-for route in / /settings/devices /sensors /timeline /chat /sign-in /no/such/page; do
+for route in / '/?panel=mood' '/?panel=care&scenario=thirsty' /settings /settings/check-ins /settings/notifications /settings/devices /sign-in /no/such/page; do
   body=$(curl -s -w '\n%{http_code}' "$base$route")
   code=${body##*$'\n'}
   if [[ $code != 200 || $body != *'<div id="root">'* ]]; then
@@ -50,6 +45,18 @@ for route in / /settings/devices /sensors /timeline /chat /sign-in /no/such/page
     echo "✓ $route -> index.html"
   fi
 done
+
+sw_body=$(curl -s -D "$log.sw" -w '\n%{http_code}' "$base/sw.js")
+sw_code=${sw_body##*$'\n'}
+if [[ $sw_code != 200 || $sw_body == *'<div id="root">'* || $sw_body != *notificationclick* ]]; then
+  echo "✗ /sw.js -> $sw_code, not the service worker"
+  fail=1
+elif ! grep -qiE '^content-type:.*javascript' "$log.sw"; then
+  echo "✗ /sw.js is not served as JavaScript"
+  fail=1
+else
+  echo "✓ /sw.js -> the service worker"
+fi
 
 stale="$base/_expo/static/js/web/removed-by-a-later-deploy.js"
 stale_body=$(curl -s -D "$log.headers" -w '\n%{http_code}' "$stale")

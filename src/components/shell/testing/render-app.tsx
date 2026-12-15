@@ -6,15 +6,22 @@ import type { ReactElement, ReactNode } from 'react';
 import { DataProvider } from '@/data';
 import type { FixtureScenario } from '@/data/fixtures/generate';
 import { createFixtureSource, type FixtureSource } from '@/data/source/fixtures';
+import { deviceFlags } from '@/features/shell/deviceFlags';
+import { flagStore } from '@/features/shell/flagStore';
+
+export function freshDeviceFlags() {
+  const store = flagStore(null);
+  jest.spyOn(deviceFlags, 'get').mockImplementation(store.get);
+  jest.spyOn(deviceFlags, 'set').mockImplementation(store.set);
+}
 
 export type RenderAppOptions = {
-  /** Start signed out (default signed in as the fixture owner). */
   signedIn?: boolean;
   scenario?: FixtureScenario;
-  /** The gateway setup has not created the plant row. */
   noPlant?: boolean;
-  /** Pin the fixture clock. */
+  plantFailures?: number;
   now?: Date;
+  prepare?: (source: FixtureSource) => void;
 };
 
 export type RenderAppResult = RenderRouterResult & { source: FixtureSource; queryClient: QueryClient };
@@ -27,6 +34,18 @@ function fixtureData(options: RenderAppOptions) {
     now: options.now,
   });
   if (options.noPlant) source.getPlant = async () => null;
+  options.prepare?.(source);
+  const failures = { left: options.plantFailures ?? 0 };
+  if (failures.left > 0) {
+    const getPlant = source.getPlant.bind(source);
+    source.getPlant = async () => {
+      if (failures.left > 0) {
+        failures.left -= 1;
+        throw new Error('network');
+      }
+      return getPlant();
+    };
+  }
   const queryClient = new QueryClient({
     defaultOptions: { queries: { retry: false, gcTime: Infinity }, mutations: { gcTime: Infinity } },
   });
@@ -38,17 +57,12 @@ function fixtureData(options: RenderAppOptions) {
   return { source, queryClient, wrapper };
 }
 
-/**
- * Renders the real src/app route tree (root layout, session gate, shell) at `url` on the fixture
- * data source: no network, no keys. Screen tests use it to see their screen inside the shell.
- */
 export async function renderApp(url: string, options: RenderAppOptions = {}): Promise<RenderAppResult> {
   const { source, queryClient, wrapper } = fixtureData(options);
   const rendered = await renderRouter('./src/app', { initialUrl: url, wrapper });
   return Object.assign(rendered, { source, queryClient });
 }
 
-/** Renders one component (a screen body, a card) on the fixture data source, outside the router. */
 export async function renderWithFixtures(ui: ReactElement, options: RenderAppOptions = {}) {
   const { source, queryClient, wrapper } = fixtureData(options);
   const rendered = await render(ui, { wrapper });

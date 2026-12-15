@@ -22,16 +22,28 @@ jobs:
         with:
           node-version-file: .node-version
           cache: npm
-      - name: No em dashes
+      - name: No em dashes or middle dots
         run: |
-          if git grep -n $'\u2014' -- .; then
-            echo "Replace the em dashes above (project rule, AGENTS.md)" >&2
+          if git grep -I -n -e $'\u2014' -e $'\u00b7' -- .; then
+            echo "Replace the em dashes and middle dots above (project rule, AGENTS.md)" >&2
             exit 1
           fi
       - run: npm ci
       - run: npm run lint
       - run: npm run typecheck
       - run: npm test -- --ci
+
+  gateway-types:
+    name: Generated types match the pinned gateway revision
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - name: sync-types --check
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          ref=$(sed -n "s/^export type GatewayRevision = '\(.*\)'$/\1/p" src/data/database.types.ts)
+          scripts/sync-types.sh --check "$ref"
 
   web-export:
     name: Web export (Cloudflare Pages)
@@ -52,4 +64,25 @@ jobs:
         with:
           name: web-dist
           path: dist
+          retention-days: 7
+
+  e2e:
+    name: Web E2E (fixtures build)
+    runs-on: ubuntu-latest
+    env:
+      EXPO_PUBLIC_DATA_SOURCE: fixtures
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version-file: .node-version
+          cache: npm
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - run: npm run test:e2e -- --grep-invert "matches its baseline"
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: playwright-report
+          path: playwright-report
           retention-days: 7

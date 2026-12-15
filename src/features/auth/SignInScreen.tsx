@@ -7,10 +7,6 @@ import { colors, typography } from '@/theme';
 
 import { useSignInForm } from './useSignInForm';
 
-/**
- * iPhone sign in (Figma 134:3297): brand header, grouped Email / Password rows, olive capsule.
- * Create Account and Forgot Password are deferred (signups are disabled on the server).
- */
 export function SignInScreen() {
   const form = useSignInForm();
   const passwordRef = useRef<TextInputInstance>(null);

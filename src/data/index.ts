@@ -18,3 +18,12 @@ export { useHourly, useHourlyBetween, useDaily } from './queries/hourly';
 export { useOfflinePeriods, useDayExtrema, useFirstUserMessage, useDayEvents } from './queries/offline-periods';
 export { useChatHistory, useSendChat, CHAT_PAGE_SIZE } from './queries/chat';
 export { useCalibrationReadings, useSaveCalibration } from './queries/calibration';
+
+export { createDataSource } from './source/create';
+export { parseChatMessage } from './agent-schema';
+export { getFixtureScenario, type FixtureScenario } from './fixtures/scenario';
+export {
+  useMood, useAgentSettings, useUpdateAgentSettings, useInsights, useMarkInsightRead,
+  useChatUnread, useUnreadCount, useMarkChatRead, useRegisterPush, useUnregisterPush,
+} from './queries/agent';
+export { useCareOverview, useCareEvents, useReminders, useLogCare, useCreateReminder, CARE_PAGE_SIZE } from './queries/care';

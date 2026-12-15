@@ -6,7 +6,6 @@ function rows(n: number): Row[] {
   return Array.from({ length: n }, (_, i) => ({ id: i + 1, recorded_at: new Date(Date.UTC(2026, 10, 1) + i * 60_000).toISOString() }));
 }
 
-/** A server that silently caps every response at 1,000 rows, like PostgREST's max-rows. */
 function server(data: Row[]) {
   const calls: [number, number][] = [];
   const fetchPage = async (from: number, to: number): Promise<PageResult<Row>> => {
@@ -39,7 +38,6 @@ describe('fetchAll', () => {
 
   it('drops a row repeated across a page boundary', async () => {
     const data = rows(1500);
-    // A row inserted before the cursor between requests shifts row 1000 into page 2 as well.
     const fetchPage = async (from: number, to: number): Promise<PageResult<Row>> =>
       from === 0 ? { data: data.slice(0, 1000), error: null } : { data: data.slice(999, to), error: null };
     const result = await fetchAll(fetchPage);

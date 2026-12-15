@@ -2,16 +2,19 @@
   "expo": {
     "name": "olvar",
     "slug": "olvar-dashboard",
-    "version": "0.1.0",
+    "version": "0.2.0",
     "orientation": "portrait",
     "icon": "./assets/images/icon.png",
     "scheme": "olvar",
     "userInterfaceStyle": "light",
-    "platforms": ["ios", "web"],
+    "platforms": [
+      "ios",
+      "web"
+    ],
     "ios": {
       "supportsTablet": false,
       "bundleIdentifier": "app.olvar.dashboard",
-      "icon": "./assets/expo.icon",
+      "icon": "./assets/olvar.icon",
       "config": {
         "usesNonExemptEncryption": false
       }
@@ -31,7 +34,17 @@
           "image": "./assets/images/splash-icon.png",
           "imageWidth": 76
         }
-      ]
+      ],
+      [
+        "expo-notifications",
+        {
+          "icon": "./assets/images/notification-icon.png",
+          "color": "#7d8a64",
+          "enableRemoteNotifications": true,
+          "enableBackgroundRemoteNotifications": true
+        }
+      ],
+      "expo-status-bar"
     ],
     "experiments": {
       "typedRoutes": true,

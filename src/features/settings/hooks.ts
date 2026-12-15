@@ -32,31 +32,31 @@ import {
 } from './model';
 import { isSaving, useDraft, useSaving } from './drafts';
 
-/** `keep`: hold unsaved edits across the web Settings sections (see drafts.ts). */
 export type FormOptions = { keep?: boolean };
 
-/** Plant profile form: nickname and location are editable, the rest is read-only. */
 export function usePlantForm({ keep = false }: FormOptions = {}) {
   const plant = usePlant();
   const update = useUpdatePlant();
-  // null = untouched, so the field follows the stored value (a save, or a change from another device).
   const [nicknameDraft, setNickname, getNickname] = useDraft<string | null>('plant.nickname', keep, null);
   const [locationDraft, setLocation, getLocation] = useDraft<string | null>('plant.location', keep, null);
+  const [zoneDraft, setTimeZone, getZone] = useDraft<string | null>('plant.timezone', keep, null);
   const [busy, track] = useSaving('plant');
   const [submitted, setSubmitted] = useState(false);
   const p = plant.data;
   const nickname = nicknameDraft ?? p?.nickname ?? '';
   const location = locationDraft ?? p?.location ?? '';
+  const timeZone = zoneDraft ?? p?.timezone ?? '';
 
   const reset = () => {
     setNickname(null);
     setLocation(null);
+    setTimeZone(null);
     setSubmitted(false);
     update.reset();
   };
 
   const errors = { nickname: nicknameError(nickname), location: locationError(location) };
-  const dirty = !!p && (nickname !== p.nickname || location !== (p.location ?? ''));
+  const dirty = !!p && (nickname !== p.nickname || location !== (p.location ?? '') || timeZone !== p.timezone);
 
   const save = async () => {
     setSubmitted(true);
@@ -65,10 +65,11 @@ export function usePlantForm({ keep = false }: FormOptions = {}) {
       const patch: PlantPatch = {};
       if (nickname.trim() !== p.nickname) patch.nickname = nickname.trim();
       if ((location.trim() || null) !== (p.location ?? null)) patch.location = location.trim() || null;
+      if (timeZone && timeZone !== p.timezone) patch.timezone = timeZone;
       if (Object.keys(patch).length) await track(() => update.mutateAsync({ plantId: p.id, patch }));
-      // Edits typed while the request was in flight stay as the next draft.
       if (getNickname() === nicknameDraft) setNickname(null);
       if (getLocation() === locationDraft) setLocation(null);
+      if (getZone() === zoneDraft) setTimeZone(null);
       setSubmitted(false);
       return true;
     } catch {
@@ -82,20 +83,21 @@ export function usePlantForm({ keep = false }: FormOptions = {}) {
     setNickname,
     location,
     setLocation,
+    timeZone,
+    setTimeZone,
     errors: submitted ? errors : { nickname: null, location: null },
     dirty,
     save,
     reset,
     saving: busy || update.isPending,
-    saveError: update.error ? saveErrorMessage(update.error, 'plant') : null,
+    saveError: update.error ? saveErrorMessage(update.error, patchTouchesZone(update.variables?.patch) ? 'timezone' : 'plant') : null,
   };
 }
 
-/**
- * Care targets: "Use preset" on means `threshold_overrides = {}`; off lets the owner edit each
- * metric's `ok_low`/`ok_high`. Turning the preset off only opens the editor; nothing is written
- * until Save.
- */
+function patchTouchesZone(patch: PlantPatch | undefined): boolean {
+  return !!patch && 'timezone' in patch;
+}
+
 export function useCareTargets({ keep = false }: FormOptions = {}) {
   const plant = usePlant();
   const thresholds = useThresholds();
@@ -104,7 +106,6 @@ export function useCareTargets({ keep = false }: FormOptions = {}) {
   const p = plant.data;
   const preset = usesPreset(p?.threshold_overrides);
   const [editing, setEditing] = useDraft('care.editing', keep, false);
-  // The editor's values; null until the owner types, so it shows the effective ranges.
   const [edits, setEdits, getEdits] = useDraft<RangeDraft | null>('care.edits', keep, null);
   const [busy, track] = useSaving('care');
   const [submitted, setSubmitted] = useState(false);
@@ -147,7 +148,6 @@ export function useCareTargets({ keep = false }: FormOptions = {}) {
     }
   };
 
-  /** Resolves null on success, else the message to show (the switch springs back on failure). */
   const applyPreset = async (): Promise<string | null> => {
     if (!p) return saveErrorMessage(plant.error);
     if (isSaving('care')) return 'Your last change is still saving. Try again in a moment.';
@@ -165,9 +165,7 @@ export function useCareTargets({ keep = false }: FormOptions = {}) {
     plant,
     thresholds,
     latest: latest.data,
-    /** The switch: on while there are no overrides and the editor is closed. */
     presetOn: preset && !editing,
-    /** The range inputs are open. */
     open: editing,
     draft,
     setRange,
@@ -181,7 +179,6 @@ export function useCareTargets({ keep = false }: FormOptions = {}) {
   };
 }
 
-/** The four hardware rows with live status. */
 export function useDeviceRows() {
   const plant = usePlant();
   const device = useDevice();
@@ -200,9 +197,7 @@ export function useDeviceRows() {
     latest: latest.data,
     timeZone,
   });
-  // The device query stays disabled (and pending) until the plant has loaded.
   const isPending = plant.isPending || (!!plant.data && device.isPending) || gateway.isPending;
-  // Without the latest reading or the status the rows would read "No reading yet" or "Connected".
   const missing = (q: { error: Error | null; data: unknown }) => (q.data === undefined ? q.error : null);
   const error = plant.error ?? device.error ?? gateway.error ?? missing(latest) ?? missing(status) ?? null;
   const refetch = () => {
@@ -227,7 +222,6 @@ export function useDeviceRows() {
   };
 }
 
-/** Account form: display name (Auth metadata) and the plant time zone. */
 export function useAccountForm({ keep = false }: FormOptions = {}) {
   const { session } = useSession();
   const plant = usePlant();
@@ -261,7 +255,6 @@ export function useAccountForm({ keep = false }: FormOptions = {}) {
     setSubmitted(true);
     setBlocked(null);
     if (errors.name || isSaving('account')) return false;
-    // The time zone lives on the plant row; without it there is nothing to save it to.
     if (zoneDirty && !plant.data) {
       setBlocked('Your plant couldn’t be loaded, so the time zone wasn’t saved. Retry, then save again.');
       return false;
@@ -304,7 +297,6 @@ export function useAccountForm({ keep = false }: FormOptions = {}) {
   };
 }
 
-/** Password change: re-authenticates with the current password, then sets the new one. */
 export function usePasswordForm({ confirm: withConfirm = false } = {}) {
   const change = useChangePassword();
   const [current, setCurrent] = useState('');
@@ -344,7 +336,6 @@ export function usePasswordForm({ confirm: withConfirm = false } = {}) {
     error: submitted ? error : null,
     submit,
     saving: busy || change.isPending,
-    /** Sign-out and a password change never run together (see the Supabase source). */
     signingOut,
     saveError: change.error ? saveErrorMessage(change.error, 'account') : null,
     done,

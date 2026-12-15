@@ -148,3 +148,31 @@ describe('fixture scenarios', () => {
     expect((await source.getPlant())?.nickname).toBe('Sparks');
   });
 });
+
+describe('fixture agent settings store', () => {
+  function memoryStore() {
+    const items = new Map<string, string>();
+    return { getItem: (key: string) => items.get(key) ?? null, setItem: (key: string, value: string) => void items.set(key, value) };
+  }
+
+  it('keeps saved settings for a new source on the same store, per scenario', async () => {
+    const settingsStore = memoryStore();
+    const first = createFixtureSource({ settingsStore });
+    const plantId = (await first.getPlant())!.id;
+    await first.updateAgentSettings(plantId, { check_in_mode: 'three_daily', quiet_start: '23:30' });
+
+    const reloaded = createFixtureSource({ settingsStore });
+    expect(await reloaded.getAgentSettings(plantId)).toMatchObject({ check_in_mode: 'three_daily', quiet_start: '23:30:00' });
+
+    const other = createFixtureSource({ settingsStore, scenario: 'thirsty' });
+    expect((await other.getAgentSettings(plantId)).check_in_mode).toBe('morning_evening');
+  });
+
+  it('starts from the defaults without a store or with unreadable data', async () => {
+    const broken = { getItem: () => '{not json', setItem: () => undefined };
+    const source = createFixtureSource({ settingsStore: broken });
+    const plantId = (await source.getPlant())!.id;
+    expect((await source.getAgentSettings(plantId)).quiet_start).toBe('22:00:00');
+    expect((await createFixtureSource().getAgentSettings(plantId)).quiet_end).toBe('07:00:00');
+  });
+});

@@ -7,7 +7,6 @@ import type { FieldProps, SelectFieldProps } from './Field.types';
 
 export type { FieldProps, SelectFieldProps } from './Field.types';
 
-/** Grouped-list form row: label left, value typed on the right (Figma iPhone sign-in and settings rows). Put it in a ListSection. */
 export function Field({ label, hint, error = false, separator = false, style, testID, editable = true, ...input }: FieldProps) {
   return (
     <View style={style}>
@@ -30,7 +29,6 @@ export function Field({ label, hint, error = false, separator = false, style, te
   );
 }
 
-/** Grouped-list row that opens a picker: label, current value, chevron. */
 export function SelectField({ label, value, placeholder, hint, error = false, separator = false, onPress, style, testID }: SelectFieldProps) {
   return (
     <View style={style}>

@@ -7,7 +7,6 @@ import type { NavBarProps } from './NavBar.types';
 
 export type { NavBarAction, NavBarProps } from './NavBar.types';
 
-/** Narrow-web version of the iPhone nav bar: glass back button, trailing glass buttons, large title. */
 export function NavBar({ title, onBack, backLabel = 'Back', actions }: NavBarProps) {
   return (
     <View style={styles.root}>

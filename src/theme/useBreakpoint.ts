@@ -5,7 +5,6 @@ import { contentWidth, screenLayout, tierForWidth, tiers, type ScreenLayout, typ
 export type Breakpoint = {
   tier: Tier;
   width: number;
-  /** Sidebar, padding and content cap for the tier. */
   shell: TierLayout;
   contentWidth: number;
   screens: ScreenLayout;
@@ -24,7 +23,6 @@ export function breakpointFor(width: number): Breakpoint {
   };
 }
 
-/** Current width tier and layout values; updates when the window resizes. */
 export function useBreakpoint(): Breakpoint {
   const { width } = useWindowDimensions();
   return breakpointFor(width);

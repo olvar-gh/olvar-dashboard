@@ -5,7 +5,6 @@ import { keys } from '../keys';
 import type { PlantPatch } from '../types';
 import { useSession } from './account';
 
-/** The owner's plant; `data` is null when the gateway setup has not created one. */
 export function usePlant() {
   const source = useDataSource();
   const { session } = useSession();
@@ -21,8 +20,9 @@ export function useUpdatePlant() {
       qc.setQueryData(keys.plant, plant);
       void qc.invalidateQueries({ queryKey: ['thresholds', plant.id] });
       void qc.invalidateQueries({ queryKey: keys.status(plant.id) });
+      void qc.invalidateQueries({ queryKey: keys.mood(plant.id) });
+      void qc.invalidateQueries({ queryKey: keys.careOverview(plant.id) });
       if (patch.timezone !== undefined) {
-        // Local days and daily rollups move with the time zone.
         void qc.invalidateQueries({ queryKey: ['day'] });
         void qc.invalidateQueries({ queryKey: ['daily'] });
       }

@@ -10,7 +10,6 @@ export type NoticeProps = {
   children: ReactNode;
   tone?: NoticeTone;
   icon?: IconName;
-  /** Trailing control, e.g. a small Button. */
   action?: ReactNode;
   style?: StyleProp<ViewStyle>;
   testID?: string;
@@ -21,7 +20,6 @@ const TONES: Record<NoticeTone, { bg: string; fg: string; icon: IconName }> = {
   warn: { bg: colors.data.lightTint, fg: colors.text.primary, icon: 'alert' },
 };
 
-/** Inline sage notice (Figma Desktop/Notice); `warn` is the error/attention variant. */
 export function Notice({ children, tone = 'info', icon, action, style, testID }: NoticeProps) {
   const t = TONES[tone];
   return (

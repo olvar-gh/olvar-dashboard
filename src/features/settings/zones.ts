@@ -1,4 +1,3 @@
-// Canonical IANA zones (tzdata 2025), for runtimes without Intl.supportedValuesOf (Hermes).
 export const IANA_TIME_ZONES: readonly string[] = [
   'UTC', 'Africa/Abidjan', 'Africa/Accra', 'Africa/Addis_Ababa', 'Africa/Algiers', 'Africa/Asmara',
   'Africa/Bamako', 'Africa/Bangui', 'Africa/Banjul', 'Africa/Bissau', 'Africa/Blantyre',

@@ -30,9 +30,8 @@ describe('native header (iOS)', () => {
       _layout: () => <Stack />,
       index: () => <PageHeader title="Timeline" subtitle="This week" avatar="D" dateNav={{ label: 'Nov 6', nextDisabled: true }} />,
     });
-    expect(screen.getByText('This week · Nov 6')).toBeTruthy();
+    expect(screen.getByText('This week, Nov 6')).toBeTruthy();
     const config = headerConfig(screen.toJSON() as Node)!;
-    // UIKit lists right bar items from the trailing edge inwards.
     expect(sf(config.headerRightBarButtonItems)).toEqual([
       ['Account', 'person.crop.circle'],
       ['Next', 'chevron.right'],

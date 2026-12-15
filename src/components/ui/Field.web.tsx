@@ -7,7 +7,6 @@ import type { FieldProps, SelectFieldProps } from './Field.types';
 
 export type { FieldProps, SelectFieldProps } from './Field.types';
 
-/** Labelled free-text input (Figma Desktop/Field with Show chevron off). */
 export function Field({ label, hint, error = false, separator: _separator, style, testID, editable = true, ...input }: FieldProps) {
   return (
     <View style={[styles.root, style]}>
@@ -27,8 +26,7 @@ export function Field({ label, hint, error = false, separator: _separator, style
   );
 }
 
-/** Labelled picker trigger with the chevron (Figma Desktop/Field default). */
-export function SelectField({ label, value, placeholder, hint, error = false, onPress, style, testID }: SelectFieldProps) {
+export function SelectField({ label, value, placeholder, hint, error = false, disabled = false, onPress, style, testID }: SelectFieldProps) {
   const empty = !value;
   return (
     <View style={[styles.root, style]}>
@@ -37,9 +35,10 @@ export function SelectField({ label, value, placeholder, hint, error = false, on
         accessibilityRole="button"
         accessibilityLabel={label}
         accessibilityValue={{ text: value ?? '' }}
+        disabled={disabled}
         onPress={onPress}
         testID={testID}
-        style={[styles.box, error && styles.boxError]}
+        style={[styles.box, error && styles.boxError, disabled && styles.readOnly]}
       >
         <Text numberOfLines={1} style={[styles.input, empty && styles.placeholder]}>
           {empty ? placeholder : value}

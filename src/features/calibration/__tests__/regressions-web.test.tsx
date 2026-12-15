@@ -1,4 +1,3 @@
-// Jest resolves the iOS files, so the desktop variant is imported by its path.
 import { act, fireEvent, screen, waitFor } from '@testing-library/react-native';
 import { router } from 'expo-router';
 import { useState } from 'react';
@@ -58,7 +57,6 @@ describe('web dialog while saving', () => {
     await addReadings(source, [1300, 1300, 1300]);
     await waitFor(() => expect(button('Capture wet reading')).toBeEnabled(), WAIT);
     await fireEvent.press(button('Capture wet reading'));
-    // The press handler awaits the held save, so the press itself is not awaited.
     void fireEvent.press(button('Save calibration'));
     await waitFor(() => expect(button('Cancel')).toBeDisabled());
   }
@@ -94,14 +92,11 @@ describe('web dialog while saving', () => {
     const wet = await screen.findByText('Stand the probe in a glass of water, up to the line');
     expect(wet.props.numberOfLines).toBeUndefined();
     expect(screen.getByText('Hold the probe in open air until the value settles').props.numberOfLines).toBeUndefined();
-    expect(screen.getByText('2 · Wet reading').props.numberOfLines).toBeUndefined();
+    expect(screen.getByText('2. Wet reading').props.numberOfLines).toBeUndefined();
   });
 });
 
 describe('web dialog focus', () => {
-  // The desktop focus trap focuses the first element that accepts focus(), even at tabindex -1. A
-  // Pressable backdrop took it with no visible ring; a plain View cannot, so the trap reaches the
-  // dialog's buttons. The browser behaviour is checked in e2e/web/dialog-focus.spec.ts.
   it('renders the backdrop as a plain view that closes the dialog only on a click on the scrim', async () => {
     const onDismiss = jest.fn();
     await renderWithFixtures(

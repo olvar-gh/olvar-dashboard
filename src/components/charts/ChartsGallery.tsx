@@ -31,7 +31,6 @@ function Panel({ title, width, children }: { title: string; width: number; child
   );
 }
 
-/** Chart section of the dev gallery: every chart in its Figma states, from fixed sample data. */
 export function ChartsGallery() {
   const week = sampleWeek();
   const homeLight: readonly [number, number] = [Date.parse('2026-11-06T05:00:00Z'), Date.parse('2026-11-06T18:00:00Z')];
@@ -41,7 +40,7 @@ export function ChartsGallery() {
     <View style={styles.root} testID="charts-gallery">
       <Text style={styles.heading}>Charts</Text>
       <View style={styles.grid}>
-        <Panel title="StepLine · soil 24 h" width={764}>
+        <Panel title="StepLine, soil 24 h" width={764}>
           <StepLine
             data={sampleSoil24h()}
             domain={SAMPLE_DAY}
@@ -52,10 +51,10 @@ export function ChartsGallery() {
             ceil={100}
           />
         </Panel>
-        <Panel title="HourBars · light 24 h" width={764}>
+        <Panel title="HourBars, light 24 h" width={764}>
           <HourBars data={sampleLightHourly()} domain={SAMPLE_DAY} timeZone={SAMPLE_TZ} now={SAMPLE_NOW} />
         </Panel>
-        <Panel title="LineArea · temperature 24 h (read-failed gap)" width={764}>
+        <Panel title="LineArea, temperature 24 h (read-failed gap)" width={764}>
           <LineArea
             data={sampleTemperature24h()}
             domain={SAMPLE_DAY}
@@ -64,7 +63,7 @@ export function ChartsGallery() {
             band={{ min: 18, max: 27 }}
           />
         </Panel>
-        <Panel title="LineArea · humidity 24 h" width={764}>
+        <Panel title="LineArea, humidity 24 h" width={764}>
           <LineArea
             data={sampleHumidity24h()}
             domain={SAMPLE_DAY}
@@ -75,7 +74,7 @@ export function ChartsGallery() {
             ceil={100}
           />
         </Panel>
-        <Panel title="LineArea mini · soil 7 d" width={544}>
+        <Panel title="LineArea mini, soil 7 d" width={544}>
           <LineArea
             variant="mini"
             curve="linear"
@@ -86,7 +85,7 @@ export function ChartsGallery() {
             threshold={{ value: 35, label: '35% water line' }}
           />
         </Panel>
-        <Panel title="HourBars mini · light today" width={544}>
+        <Panel title="HourBars mini, light today" width={544}>
           <HourBars
             variant="mini"
             data={sampleLightHourly(homeLight[0], homeLight[1])}
@@ -95,16 +94,16 @@ export function ChartsGallery() {
             now={SAMPLE_NOW}
           />
         </Panel>
-        <Panel title="RangeBar · temperature today" width={544}>
+        <Panel title="RangeBar, temperature today" width={544}>
           <RangeBar min={10} max={35} band={{ min: 18, max: 27 }} low={19.8} high={24.6} value={23.4} />
         </Panel>
-        <Panel title="Gauge · humidity" width={544}>
+        <Panel title="Gauge, humidity" width={544}>
           <View style={styles.row} testID="gauge-row">
             <Gauge value={58} band={{ min: 40, max: 70 }} />
             <Gauge value={null} band={{ min: 40, max: 70 }} />
           </View>
         </Panel>
-        <Panel title="WeekChart · this week" width={1104}>
+        <Panel title="WeekChart, this week" width={1104}>
           <WeekChart
             weekStart="2026-11-01"
             timeZone={SAMPLE_TZ}

@@ -10,13 +10,11 @@ export type EmptyStateProps = {
   body?: string;
   icon?: IconName;
   action?: { label: string; onPress: () => void };
-  /** Placeholder for a deferred feature: sparkle icon and a "Coming soon" tag. */
   comingSoon?: boolean;
   style?: StyleProp<ViewStyle>;
   testID?: string;
 };
 
-/** Centred empty body, used inside a Card. */
 export function EmptyState({ title, body, icon, action, comingSoon = false, style, testID }: EmptyStateProps) {
   return (
     <View testID={testID} style={[styles.root, style]}>

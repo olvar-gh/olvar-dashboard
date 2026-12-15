@@ -6,7 +6,6 @@ import type { SegmentedProps } from './Segmented.types';
 
 export type { SegmentedOption, SegmentedProps } from './Segmented.types';
 
-/** Full-width capsule segmented control from the iPhone Sensors frame (24H · 7D · 30D). */
 export function Segmented<V extends string>({ options, value, onChange, accessibilityLabel, style, testID }: SegmentedProps<V>) {
   return (
     <View accessibilityRole="tablist" accessibilityLabel={accessibilityLabel} testID={testID} style={[styles.track, style]}>

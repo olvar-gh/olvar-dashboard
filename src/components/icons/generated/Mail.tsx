@@ -1,16 +1,19 @@
 import * as React from "react";
-import Svg, { G, Path } from "react-native-svg";
+import Svg, { Path } from "react-native-svg";
 import type { SvgProps } from "react-native-svg";
 const SvgMail = (props: SvgProps) => (
-  <Svg width={17} height={17} fill="none" viewBox="0 0 17 17" {...props}>
-    <G stroke="currentColor" strokeWidth={1.417}>
-      <Path d="M14.167 2.833H2.833c-.782 0-1.416.635-1.416 1.417v8.5c0 .782.634 1.417 1.416 1.417h11.334c.782 0 1.416-.635 1.416-1.417v-8.5c0-.782-.634-1.417-1.416-1.417Z" />
-      <Path
-        strokeLinecap="round"
-        strokeLinejoin="round"
-        d="M15.583 4.958 9.23 8.996a1.37 1.37 0 0 1-1.46 0L1.418 4.958"
-      />
-    </G>
+  <Svg
+    width={24}
+    height={24}
+    fill="none"
+    preserveAspectRatio="none"
+    viewBox="0 0 24 24"
+    {...props}
+  >
+    <Path
+      fill="currentColor"
+      d="M3.688 20.132H20.54c1.767 0 2.811-1.026 2.811-3.002V6.87c0-1.976-1.044-3.002-3.04-3.002H3.46C1.692 3.868.648 4.894.648 6.87v10.26c0 1.976 1.044 3.002 3.04 3.002m0-1.691c-.856 0-1.33-.475-1.33-1.368V6.908c0-.874.474-1.349 1.33-1.349h16.625c.855 0 1.33.475 1.33 1.368v10.165c0 .874-.476 1.349-1.33 1.349zm8.303-3.914c.646 0 1.216-.228 1.786-.741l8.664-7.809-1.102-1.102-8.512 7.657c-.267.247-.533.361-.836.361-.285 0-.551-.114-.817-.361L2.662 4.875 1.54 5.977l8.683 7.809c.55.513 1.14.741 1.767.741m-9.177 4.275 6.573-6.574-1.14-1.102-6.554 6.555zm18.372 0 1.122-1.102-6.574-6.574-1.102 1.102z"
+    />
   </Svg>
 );
 export default SvgMail;

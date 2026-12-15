@@ -1,5 +1,5 @@
-import { TabStack } from '@/components/shell';
+import { PushedStack } from '@/components/shell';
 
 export default function SettingsLayout() {
-  return <TabStack title="Settings" pushed />;
+  return <PushedStack title="Settings" />;
 }

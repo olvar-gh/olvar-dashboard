@@ -4,7 +4,6 @@ import { createSupabaseSource } from '../source/supabase';
 
 type Call = [string, ...unknown[]];
 
-/** A PostgREST builder stand-in: records every chained call and resolves to `respond(calls)`. */
 function builder(respond: (calls: Call[]) => { data: unknown; error: unknown }, log: Call[][]) {
   const calls: Call[] = [];
   log.push(calls);
@@ -92,11 +91,9 @@ describe('Supabase source', () => {
 
   it('keyset-pages chat older than the cursor', async () => {
     const { client, log } = fakeClient(() => ({ data: [], error: null }));
-    await createSupabaseSource(client as never).getChatPage('p', 50, { created_at: '2026-11-15T01:00:00Z', id: 7 });
-    expect(log[0]).toContainEqual([
-      'or',
-      'created_at.lt.2026-11-15T01:00:00Z,and(created_at.eq.2026-11-15T01:00:00Z,id.lt.7)',
-    ]);
+    await createSupabaseSource(client as never).getChatPage('p', 50, { id: 7 });
+    expect(log[0]).toContainEqual(['lt', 'id', 7]);
+    expect(log[0]).toContainEqual(['order', 'id', { ascending: false }]);
     expect(log[0]).toContainEqual(['limit', 50]);
   });
 
@@ -116,8 +113,12 @@ describe('Supabase source', () => {
 
   it('returns the stored reply row', async () => {
     const { client } = fakeClient(() => ({ data: [], error: null }));
-    client.functions.invoke.mockResolvedValue({ data: { reply: { id: 3, role: 'plant' } }, error: null });
-    await expect(createSupabaseSource(client as never).sendChat('p', 'hi')).resolves.toEqual({ id: 3, role: 'plant' });
+    const reply = {
+      id: 3, role: 'plant', plant_id: 'p', content: 'Hello', kind: 'text', trigger: 'reply', reply_to: 2,
+      created_at: '2025-12-08T09:05:00Z', payload: { suggestions: [{ label: 'History', action: 'open_care' }] },
+    };
+    client.functions.invoke.mockResolvedValue({ data: { reply }, error: null });
+    await expect(createSupabaseSource(client as never).sendChat('p', 'hi')).resolves.toMatchObject(reply);
     expect(client.functions.invoke).toHaveBeenCalledWith('chat', { body: { plant_id: 'p', message: 'hi' } });
   });
 
@@ -240,12 +241,14 @@ describe('Supabase source', () => {
       onReady: jest.fn(),
     };
     const stop = createSupabaseSource(client as never).subscribe({ deviceId: 'dev', plantId: 'p' }, handlers);
-    expect(channels.map((c) => c.topic)).toEqual(['live:readings:dev', 'live:devices:dev', 'live:chat_messages:dev']);
+    expect(channels.map((c) => c.topic)).toEqual(['live:readings:dev', 'live:devices:dev', 'live:chat_messages:dev', 'live:care_events:dev', 'live:insights:dev']);
     const changes = channels.map((c) => c.bindings.filter(([type]) => type === 'postgres_changes').map(([, f]) => f));
     expect(changes).toEqual([
       [{ event: 'INSERT', schema: 'public', table: 'readings', filter: 'device_id=eq.dev' }],
       [{ event: 'UPDATE', schema: 'public', table: 'devices', filter: 'id=eq.dev' }],
       [{ event: 'INSERT', schema: 'public', table: 'chat_messages', filter: 'plant_id=eq.p' }],
+      [{ event: 'INSERT', schema: 'public', table: 'care_events', filter: 'plant_id=eq.p' }],
+      ['INSERT', 'UPDATE'].map((event) => ({ event, schema: 'public', table: 'insights', filter: 'plant_id=eq.p' })),
     ]);
 
     const system = (c: FakeChannel) => c.bindings.find(([type]) => type === 'system')![2];
@@ -265,6 +268,92 @@ describe('Supabase source', () => {
     channels[0].status!('SUBSCRIBED');
     expect(handlers.onReconnect).toHaveBeenCalledTimes(1);
     stop();
-    expect(client.removeChannel).toHaveBeenCalledTimes(3);
+    expect(client.removeChannel).toHaveBeenCalledTimes(5);
+  });
+});
+
+describe('agent contract', () => {
+  const at = '2025-12-08T09:05:00+00:00';
+  const event = {
+    id: 41, plant_id: 'p', kind: 'watered', occurred_at: at, created_at: at,
+    note: null, source: 'chat', source_message_id: 118,
+  };
+  const message = {
+    id: 120, plant_id: 'p', kind: 'event', role: 'event', created_at: at, content: 'Watered, 18:05',
+    payload: { label: 'Watered, 18:05', kinds: ['watered'], occurred_at: at, event_ids: [41] },
+  };
+
+  it('uses an exclusive timestamp and id cursor for care events with matching timestamps', async () => {
+    const { client, log } = fakeClient(() => ({ data: [event], error: null }));
+    const source = createSupabaseSource(client as never);
+    expect(await source.listCareEvents('p', 30, { occurred_at: at, id: 42 })).toEqual([event]);
+    expect(log[0]).toEqual([
+      ['select', '*'], ['eq', 'plant_id', 'p'], ['or', `occurred_at.lt.${at},and(occurred_at.eq.${at},id.lt.42)`],
+      ['order', 'occurred_at', { ascending: false }], ['order', 'id', { ascending: false }], ['limit', 30],
+    ]);
+  });
+
+  it('sends both modes through care-log with the supplied key and parses returned rows', async () => {
+    const { client } = fakeClient(() => ({ data: [], error: null }));
+    const source = createSupabaseSource(client as never);
+    const reminder = {
+      id: 5, plant_id: 'p', source_message_id: 118, kind: 'watered', created_at: at, due_at: at,
+      sent_at: null, sent_message_id: null, cancelled_at: null,
+    };
+    client.functions.invoke
+      .mockResolvedValueOnce({ data: { reminder }, error: null })
+      .mockResolvedValueOnce({ data: { replayed: true, events: [event], messages: [message] }, error: null });
+    const schedule = { source_message_id: 118, remind_at: at, idempotency_key: 'reminder-118' };
+    expect(await source.createReminder('p', schedule)).toEqual(reminder);
+    expect(await source.logCare('p', { kinds: ['watered'], idempotency_key: 'water-118' })).toMatchObject({
+      replayed: true, messages: [message], events: [event],
+    });
+    expect(client.functions.invoke.mock.calls).toEqual([
+      ['care-log', { body: { plant_id: 'p', ...schedule } }],
+      ['care-log', { body: { plant_id: 'p', kinds: ['watered'], idempotency_key: 'water-118' } }],
+    ]);
+  });
+
+  it('keeps the server validation error code', async () => {
+    const { client } = fakeClient(() => ({ data: [], error: null }));
+    const response = new Response(JSON.stringify({ error: 'invalid_note' }), { status: 400 });
+    client.functions.invoke.mockResolvedValue({ data: null, error: new FunctionsHttpError(response) });
+    await expect(createSupabaseSource(client as never).logCare('p', { kinds: ['moved'], idempotency_key: 'move-001' }))
+      .rejects.toMatchObject({ code: 'invalid_note' });
+  });
+
+  it('uses owner RPCs for read markers and push registration', async () => {
+    const { client } = fakeClient(() => ({ data: [], error: null }));
+    const source = createSupabaseSource(client as never);
+    await source.markChatRead('p', 42);
+    await source.markInsightRead(3);
+    const keys = { p256dh: 'key', auth: 'auth' };
+    await source.registerPush({ platform: 'web', token: 'https://example.org/push', keys });
+    await source.registerPush({ platform: 'ios', token: 'aa'.repeat(32) });
+    await source.unregisterPush('aa'.repeat(32));
+    expect(client.rpc.mock.calls).toEqual([
+      ['mark_chat_read', { p_plant_id: 'p', p_message_id: 42 }],
+      ['mark_insight_read', { p_insight_id: 3 }],
+      ['register_push', { p_platform: 'web', p_token: 'https://example.org/push', p_keys: keys }],
+      ['register_push', { p_platform: 'ios', p_token: 'aa'.repeat(32), p_keys: {} }],
+      ['unregister_push', { p_token: 'aa'.repeat(32) }],
+    ]);
+  });
+
+  it('keeps the three plant channels active without a paired device and parses live payloads', () => {
+    const { client, channels } = fakeClient(() => ({ data: [], error: null }));
+    const handlers = {
+      onChatMessage: jest.fn(), onCareEvent: jest.fn(), onInsight: jest.fn(),
+      onDevice: jest.fn(), onReconnect: jest.fn(), onReading: jest.fn(),
+    };
+    const stop = createSupabaseSource(client as never).subscribe({ plantId: 'p' }, handlers);
+    expect(channels.map((channel) => channel.topic)).toEqual(['live:chat_messages:p', 'live:care_events:p', 'live:insights:p']);
+    channels[0].bindings[0][2]({ new: { ...message, kind: 'new' } });
+    channels[1].bindings[0][2]({ new: event });
+    channels[2].bindings[1][2]({ new: { id: 3, read_at: at } });
+    expect(handlers.onChatMessage).toHaveBeenCalledWith(expect.objectContaining({ kind: 'text', content: message.content }));
+    expect(handlers.onCareEvent).toHaveBeenCalledWith(event);
+    expect(handlers.onInsight).toHaveBeenCalledWith({ id: 3, read_at: at });
+    stop();
   });
 });

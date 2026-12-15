@@ -1,11 +1,13 @@
 import { DefaultTheme, ThemeProvider } from 'expo-router';
-import { useContext, type ReactNode } from 'react';
+import { useContext, useMemo, useState, type ReactNode } from 'react';
 import { Platform } from 'react-native';
 
 import { iosGroupedBackground } from '@/components/ui/color';
-import { DataProvider } from '@/data';
+import { createDataSource, DataProvider, type FixtureScenario } from '@/data';
 import { DataSourceContext } from '@/data/context';
 import { colors } from '@/theme';
+
+import { initialScenario, rememberScenario, ScenarioProvider, scenarioSwitchEnabled, type ScenarioSwitch } from './scenario';
 
 const theme = {
   ...DefaultTheme,
@@ -19,12 +21,31 @@ const theme = {
   },
 };
 
-/**
- * Data layer and navigation theme for the root layout. A test that wraps the router in its own
- * <DataProvider> (see renderApp) keeps its fixture source instead of the env one.
- */
 export function AppProviders({ children }: { children: ReactNode }) {
   const outer = useContext(DataSourceContext);
   const themed = <ThemeProvider value={theme}>{children}</ThemeProvider>;
-  return outer ? themed : <DataProvider>{themed}</DataProvider>;
+  if (outer) return themed;
+  return scenarioSwitchEnabled() ? <FixtureDataProvider>{themed}</FixtureDataProvider> : <DataProvider>{themed}</DataProvider>;
+}
+
+function FixtureDataProvider({ children }: { children: ReactNode }) {
+  const [scenario, setScenario] = useState<FixtureScenario>(initialScenario);
+  const source = useMemo(() => createDataSource(scenario), [scenario]);
+  const value = useMemo<ScenarioSwitch>(
+    () => ({
+      scenario,
+      choose: (next) => {
+        rememberScenario(next);
+        setScenario(next);
+      },
+    }),
+    [scenario],
+  );
+  return (
+    <ScenarioProvider value={value}>
+      <DataProvider key={scenario} source={source}>
+        {children}
+      </DataProvider>
+    </ScenarioProvider>
+  );
 }

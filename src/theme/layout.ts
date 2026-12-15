@@ -1,11 +1,7 @@
-// Width tiers and per-screen layout values (PLAN §5.4), read from
-// design/layout.json, which holds the measurements of the Figma
-// Desktop 1920 (xl) and Desktop 1512 (lg) frames.
 import layoutJson from '../../design/layout.json';
 
 export type Tier = 'compact' | 'md' | 'lg' | 'xl';
 
-/** Narrowest to widest. */
 export const tierOrder: readonly Tier[] = ['compact', 'md', 'lg', 'xl'];
 
 export type TierLayout = {
@@ -13,7 +9,6 @@ export type TierLayout = {
   sidebarWidth: number;
   paddingX: number;
   paddingTop: number;
-  /** Cap on the content column; null means it fills the rest of the viewport. */
   contentMaxWidth: number | null;
 };
 
@@ -51,7 +46,6 @@ export type ScreenLayout = {
 
 export const tiers: Record<Tier, TierLayout> = layoutJson.tiers;
 
-/** The Figma frame sizes each desktop tier is built and visually tested against. */
 export const frames: Record<'xl' | 'lg', { width: number; height: number }> = layoutJson.frames;
 
 export const screens = layoutJson.screens as Record<'xl' | 'lg', ScreenLayout>;
@@ -64,20 +58,50 @@ export function tierForWidth(width: number): Tier {
   return 'compact';
 }
 
-/**
- * Width of the content column next to the sidebar. Above 1920 the xl content
- * stays at 1552 and is left-aligned; lg and narrower tiers fill the rest.
- */
 export function contentWidth(viewportWidth: number, tier: Tier = tierForWidth(viewportWidth)): number {
   const t = tiers[tier];
   const available = Math.max(0, viewportWidth - t.sidebarWidth - 2 * t.paddingX);
   return t.contentMaxWidth === null ? available : Math.min(available, t.contentMaxWidth);
 }
 
-/**
- * Fixed column sizes for a tier. Only xl and lg are measured from Figma; md
- * keeps the lg sizes for its fluid layouts, and compact uses phone layouts.
- */
 export function screenLayout(tier: Tier): ScreenLayout {
   return tier === 'xl' ? screens.xl : screens.lg;
 }
+
+type Box = { x: number; y: number; width: number; height: number };
+
+export type AgentLayout = {
+  iphone: {
+    width: number;
+    pageMargin: number;
+    header: Box;
+    widgetRow: { y: number; gap: number; height: number; pillWidths: { mood: number; care: number; insight: number } };
+    conversation: { top: number; padding: number; gap: number };
+    composer: { width: number; height: number; y: number; padding: number };
+    fade: { topMin: number; topMax: number; bottom: number };
+    bubbleMaxWidth: number;
+    avatarSize: number;
+    avatarGap: number;
+  };
+  lg: {
+    width: number;
+    header: Box;
+    dividerY: number;
+    conversation: { x: number; width: number; paddingX: number; paddingY: number };
+    composer: Box;
+    rail: { x: number; y: number; width: number; gap: number };
+    drawer: { x: number; width: number; padding: number; gap: number; scrim: number };
+    logCarePopover: { width: number; height: number; radius: number; padding: number; gap: number };
+    bubbleMaxWidth: number;
+    avatarSize: number;
+    avatarGap: number;
+    banner: { top: number; right: number; width: number };
+  };
+  xl: {
+    width: number;
+    conversation: { x: number; width: number };
+    rail: { x: number; y: number; width: number; gap: number; moodCardHeight: number; cardHeight: number };
+  };
+};
+
+export const agentLayout: AgentLayout = layoutJson.agent;

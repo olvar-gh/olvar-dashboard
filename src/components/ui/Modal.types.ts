@@ -17,6 +17,5 @@ export type ModalCardProps = {
 
 export type ModalProps = ModalCardProps & {
   visible: boolean;
-  /** Back button, Escape, swipe-down and scrim tap. */
   onDismiss: () => void;
 };

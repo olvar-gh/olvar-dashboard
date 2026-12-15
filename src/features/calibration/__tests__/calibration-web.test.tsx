@@ -1,4 +1,3 @@
-// Jest resolves the iOS files, so the desktop variant is imported by its path.
 import { act, fireEvent, screen, waitFor } from '@testing-library/react-native';
 import { router } from 'expo-router';
 
@@ -15,7 +14,6 @@ jest.mock('expo-router', () => ({
 const WAIT = { timeout: 4000 };
 jest.setTimeout(20_000);
 
-// The fixture only serves readings recorded up to the current time.
 async function addReadings(source: FixtureSource, raws: (number | null)[]) {
   await act(async () => {
     for (const soil_raw of raws) source.addReading({ soil_raw, recorded_at: new Date().toISOString() });
@@ -29,7 +27,7 @@ describe('desktop calibration dialog', () => {
 
   it('describes a calibrated sensor and captures both steps before saving', async () => {
     const { source } = await renderWithFixtures(<CalibrationScreen />);
-    expect(await screen.findByText(/Capacitive · GPIO34 · last calibrated \w+ \d+ · dry 2,900 · wet 1,300/)).toBeTruthy();
+    expect(await screen.findByText(/Capacitive, GPIO34, last calibrated \w+ \d+, dry 2,900, wet 1,300/)).toBeTruthy();
     expect(button('Capture dry reading')).toBeDisabled();
     expect(button('Save calibration')).toBeDisabled();
     expect(screen.getByText('After the dry reading')).toBeTruthy();
@@ -37,7 +35,7 @@ describe('desktop calibration dialog', () => {
     await addReadings(source, [2920, 2920, 2920]);
     await waitFor(() => expect(button('Capture dry reading')).toBeEnabled(), WAIT);
     await fireEvent.press(button('Capture dry reading'));
-    expect(await screen.findByText('Captured · 2,920')).toBeTruthy();
+    expect(await screen.findByText('Captured: 2,920')).toBeTruthy();
 
     await addReadings(source, [1340, 1340, 1340]);
     await waitFor(() => expect(button('Capture wet reading')).toBeEnabled(), WAIT);
@@ -50,7 +48,7 @@ describe('desktop calibration dialog', () => {
 
   it('says not calibrated when the device has no dry/wet values', async () => {
     await renderWithFixtures(<CalibrationScreen />, { scenario: 'uncalibrated' });
-    expect(await screen.findByText('Capacitive · GPIO34 · not calibrated yet')).toBeTruthy();
+    expect(await screen.findByText('Capacitive, GPIO34, not calibrated yet')).toBeTruthy();
   });
 
   it('shows the server rejection inline', async () => {

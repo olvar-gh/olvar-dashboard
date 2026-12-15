@@ -12,7 +12,6 @@ import { SkeletonCard } from '../Skeleton';
 import { StatusPill } from '../StatusPill';
 import { GallerySection, METRIC, OVERALL, Row } from './shared';
 
-/** Status pills, banners and the loading / empty / error states. */
 export function StatesGallery() {
   const bp = useBreakpoint();
   const columns = bp.isDesktop ? styles.columns : styles.stack;
@@ -29,7 +28,7 @@ export function StatesGallery() {
             <StatusPill key={key} kind="metric" status={key} label={label} />
           ))}
         </Row>
-        <OfflineBanner since="14:02" detail="Last reading 14:02 · values resume when it reconnects" />
+        <OfflineBanner since="14:02" detail="Last reading 14:02, values resume when it reconnects" />
         <Notice>Care targets will follow the Spathiphyllum preset. You can adjust them later in Settings.</Notice>
         <Notice tone="warn" action={<Button label="Calibrate" variant="secondary" />}>
           Soil sensor not calibrated. Showing the raw value.

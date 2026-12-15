@@ -5,7 +5,6 @@ import { colors, typography } from '@/theme';
 
 export type OfflineBannerProps = {
   device?: string;
-  /** Already formatted local time (HH:mm) of `latest_reading_at` or `status_changed_at`. */
   since?: string | null;
   detail?: string;
   style?: StyleProp<ViewStyle>;
@@ -16,7 +15,6 @@ export function offlineText(device: string, since?: string | null): string {
   return since ? `${device} offline since ${since}` : `${device} offline`;
 }
 
-/** "olvar-node offline since HH:mm" strip shown above offline sensor content. */
 export function OfflineBanner({ device = 'olvar-node', since, detail, style, testID }: OfflineBannerProps) {
   return (
     <View testID={testID} style={[styles.root, style]}>

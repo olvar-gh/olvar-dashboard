@@ -18,6 +18,12 @@ import {
 } from '../ios-release';
 
 const root = path.resolve(__dirname, '../..');
+
+type BuildEnv = { env: Record<string, string>; sources: Record<string, string>; files: string[] };
+
+function buildEnvFrom(dir: string, shell: Record<string, string>): BuildEnv {
+  return resolveBuildEnv(dir, shell as NodeJS.ProcessEnv) as BuildEnv;
+}
 const supabase = {
   EXPO_PUBLIC_DATA_SOURCE: 'supabase',
   EXPO_PUBLIC_SUPABASE_URL: 'https://ref.supabase.co',
@@ -90,7 +96,7 @@ describe('resolveBuildEnv', () => {
     );
     fs.writeFileSync(path.join(dir, '.env.development.local'), 'EXPO_PUBLIC_SUPABASE_URL=http://dev\n');
 
-    const { env, sources, files } = resolveBuildEnv(dir, { EXPO_PUBLIC_DATA_SOURCE: 'supabase' });
+    const { env, sources, files } = buildEnvFrom(dir, { EXPO_PUBLIC_DATA_SOURCE: 'supabase' });
     expect(env).toEqual({
       EXPO_PUBLIC_DATA_SOURCE: 'supabase',
       EXPO_PUBLIC_SUPABASE_URL: 'https://ref.supabase.co',
@@ -106,9 +112,9 @@ describe('resolveBuildEnv', () => {
 
   it('ignores a blank APPLE_TEAM_ID in the shell or a file', () => {
     fs.writeFileSync(path.join(dir, '.env.production.local'), 'APPLE_TEAM_ID=\n');
-    expect(resolveBuildEnv(dir, {}).env).not.toHaveProperty('APPLE_TEAM_ID');
+    expect(buildEnvFrom(dir, {}).env).not.toHaveProperty('APPLE_TEAM_ID');
     fs.writeFileSync(path.join(dir, '.env.production.local'), 'APPLE_TEAM_ID=ABCDE12345\n');
-    const { env, sources } = resolveBuildEnv(dir, { APPLE_TEAM_ID: '' });
+    const { env, sources } = buildEnvFrom(dir, { APPLE_TEAM_ID: '' });
     expect(env.APPLE_TEAM_ID).toBe('ABCDE12345');
     expect(sources.APPLE_TEAM_ID).toBe('.env.production.local');
   });
@@ -116,7 +122,7 @@ describe('resolveBuildEnv', () => {
   it('lets a lower-priority file fill a key the release file leaves out', () => {
     fs.writeFileSync(path.join(dir, '.env.local'), 'EXPO_PUBLIC_DATA_SOURCE=fixtures\n');
     fs.writeFileSync(path.join(dir, '.env.production.local'), 'EXPO_PUBLIC_SUPABASE_URL=https://ref.supabase.co\n');
-    const { env, sources } = resolveBuildEnv(dir, {});
+    const { env, sources } = buildEnvFrom(dir, {});
     expect(env.EXPO_PUBLIC_DATA_SOURCE).toBe('fixtures');
     expect(sources.EXPO_PUBLIC_DATA_SOURCE).toBe('.env.local');
     expect(checkReleaseEnv(env, { allowFixtures: false }).join('\n')).toMatch(/fixtures/);

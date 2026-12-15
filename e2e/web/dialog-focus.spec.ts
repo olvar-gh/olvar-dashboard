@@ -1,9 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
 
-// The calibration dialog's focus and backdrop on the fixtures build: the modal focus trap must not park focus
-// on the backdrop (no ring, so focus looked lost), and the first Tab lands on a dialog control
-// that shows its focus ring.
-
 const focused = (page: Page) =>
   page.evaluate(() => {
     const el = document.activeElement as HTMLElement;
@@ -28,7 +24,6 @@ for (const how of ['mouse', 'keyboard'] as const) {
       await recalibrate.focus();
       await page.keyboard.press('Enter');
     }
-    // Focus moves into the dialog as soon as it renders, before the fade-in ends and the data loads.
     await expect(page.getByTestId('calibration')).toBeAttached();
     await expect.poll(async () => (await focused(page)).inDialog, { timeout: 250 }).toBe(true);
     expect((await focused(page)).testId).not.toBe('calibration-backdrop');
@@ -38,7 +33,6 @@ for (const how of ['mouse', 'keyboard'] as const) {
     expect(first.outline).not.toBe('none');
 
     await expect(page.getByText('Live reading')).toBeVisible();
-    // Wrapping past the last control comes back into the dialog, never onto the backdrop.
     for (let i = 0; i < 3; i++) {
       await page.keyboard.press('Tab');
       const now = await focused(page);

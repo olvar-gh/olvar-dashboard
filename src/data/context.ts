@@ -10,20 +10,21 @@ export function useDataSource(): DataSource {
   return source;
 }
 
-/** The current time, re-read every `intervalMs` and at `until` (when given) so derived text stays current. */
 export function useNow(intervalMs: number, until?: Date | null): Date {
+  const fixedNow = useContext(DataSourceContext)?.fixedNow;
   const [now, setNow] = useState(() => new Date());
   useEffect(() => {
+    if (fixedNow) return;
     const id = setInterval(() => setNow(new Date()), intervalMs);
     return () => clearInterval(id);
-  }, [intervalMs]);
+  }, [intervalMs, fixedNow]);
   const untilMs = until?.getTime();
   useEffect(() => {
-    if (untilMs == null) return;
+    if (fixedNow || untilMs == null) return;
     const delay = untilMs - Date.now();
     if (delay < 0) return;
     const id = setTimeout(() => setNow(new Date()), delay + 1);
     return () => clearTimeout(id);
-  }, [untilMs]);
-  return now;
+  }, [untilMs, fixedNow]);
+  return fixedNow ?? now;
 }

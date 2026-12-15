@@ -3,7 +3,6 @@ import { StyleSheet, Text, View } from 'react-native';
 import AvatarCircle from '@/components/shell/assets/AvatarCircle';
 import { colors, typography } from '@/theme';
 
-/** Figma Desktop/Auth brand panel: avatar circle, headline and tagline on the sidebar tone. */
 export function BrandPanel({ width }: { width: number }) {
   return (
     <View testID="brand-panel" style={[styles.root, { width }]}>
@@ -26,7 +25,6 @@ const styles = StyleSheet.create({
     borderRightWidth: 1,
     borderRightColor: colors.border.subtle,
   },
-  // The exported circle carries its drop shadow in a 196 px canvas around the 176 px circle.
   avatar: { width: 176, height: 176 },
   avatarArt: { position: 'absolute', top: -8, left: -10 },
   spacer: { height: 12 },

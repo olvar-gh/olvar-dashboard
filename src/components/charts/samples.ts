@@ -1,12 +1,9 @@
-// Deterministic series shaped like the Figma frames, for the gallery and tests.
-
 import type { SeriesPoint } from './scales';
 
 const MIN = 60_000;
 const HOUR = 60 * MIN;
 
 export const SAMPLE_TZ = 'Europe/Berlin';
-/** Fri, Nov 6, 2026 14:32 in Berlin, the Home frame's "now". */
 export const SAMPLE_NOW = Date.parse('2026-11-06T13:32:00Z');
 export const SAMPLE_DAY: readonly [number, number] = [SAMPLE_NOW - 24 * HOUR, SAMPLE_NOW];
 
@@ -18,7 +15,6 @@ function minutes(from: number, to: number, step: number, f: (t: number, i: numbe
 
 const round1 = (v: number) => Math.round(v * 10) / 10;
 
-/** Drying soil that is watered 5 h before now, as in the Sensors frame. */
 export function sampleSoil24h(): SeriesPoint[] {
   const watered = SAMPLE_NOW - 5 * HOUR;
   return minutes(SAMPLE_DAY[0], SAMPLE_DAY[1], 5 * MIN, (t) =>
@@ -28,7 +24,6 @@ export function sampleSoil24h(): SeriesPoint[] {
   );
 }
 
-/** A daily temperature wave, low before dawn, with a 25-minute failed-read gap. */
 export function sampleTemperature24h(): SeriesPoint[] {
   const gapFrom = SAMPLE_NOW - 9 * HOUR;
   return minutes(SAMPLE_DAY[0], SAMPLE_DAY[1], 5 * MIN, (t) => {
@@ -44,7 +39,6 @@ export function sampleHumidity24h(): SeriesPoint[] {
   );
 }
 
-/** Hourly lux: dark at night, peaking early afternoon. */
 export function sampleLightHourly(from = SAMPLE_DAY[0], to = SAMPLE_DAY[1]): SeriesPoint[] {
   const out: SeriesPoint[] = [];
   for (let t = Math.floor(from / HOUR) * HOUR; t <= to; t += HOUR) {
@@ -56,7 +50,6 @@ export function sampleLightHourly(from = SAMPLE_DAY[0], to = SAMPLE_DAY[1]): Ser
   return out;
 }
 
-/** One week of hourly soil (watered Tue and Sat) and temperature, starting Sun, Nov 1. */
 export function sampleWeek(): { soil: SeriesPoint[]; temperature: SeriesPoint[] } {
   const start = Date.parse('2026-10-31T23:00:00Z');
   const end = Math.min(start + 7 * 24 * HOUR, SAMPLE_NOW + 24 * HOUR);

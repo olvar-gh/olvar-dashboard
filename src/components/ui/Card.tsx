@@ -7,7 +7,6 @@ import { IOS_GROUP_RADIUS } from './color';
 
 export type { CardProps } from './Card.types';
 
-/** iPhone inset card: white, 26 px radius, no border (Figma iPhone/Range card surface). */
 export function Card({ title, subtitle, actions, children, minHeight, style, testID }: CardProps) {
   const hasHeader = Boolean(title || subtitle || actions);
   return (

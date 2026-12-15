@@ -12,9 +12,8 @@ const TZ = 'Asia/Seoul';
 const day15 = localDayBounds(TZ, '2026-11-15');
 const day16 = localDayBounds(TZ, '2026-11-16');
 
-// Seoul is UTC+9: local HH:mm = UTC + 9 h.
 const period = (over: Partial<OfflinePeriodRow>): OfflinePeriodRow => ({
-  started_at: '2026-11-15T18:10:00Z', // 03:10 on the 16th
+  started_at: '2026-11-15T18:10:00Z',
   ended_at: '2026-11-15T18:52:00Z',
   duration_s: 42 * 60,
   cause: 'no_data',
@@ -51,7 +50,6 @@ describe('offlinePeriodEvent', () => {
   });
 
   it('shows a midnight-crossing period on both days, clipped by the server', () => {
-    // The server returns one clipped row per daily call: 23:40–24:00 and 00:00–00:25.
     const before = period({ started_at: '2026-11-15T14:40:00Z', ended_at: '2026-11-15T15:00:00Z', duration_s: 1200 });
     const after = period({ started_at: '2026-11-15T15:00:00Z', ended_at: '2026-11-15T15:25:00Z', duration_s: 1500 });
     const e15 = buildDayEvents({ timeZone: TZ, day: day15, offlinePeriods: [before], plantName: 'Sparks' });
@@ -63,11 +61,11 @@ describe('offlinePeriodEvent', () => {
 
 describe('extremumEvent', () => {
   it.each([
-    [{ kind: 'temperature_max', value: 24.6, at: '2026-11-16T05:20:00Z' }, 'Temperature peaked at 24.6 °C · 14:20'],
-    [{ kind: 'light_max', value: 1560, at: '2026-11-16T04:05:00Z' }, 'Light peaked at 1,560 lux · 13:05'],
-    [{ kind: 'humidity_min', value: 41, at: '2026-11-16T06:30:00Z' }, 'Humidity dropped to 41 % · 15:30'],
-    [{ kind: 'soil_driest', value: 2410, soilPct: 31, at: '2026-11-16T09:00:00Z' }, 'Soil was driest at 31 % · 18:00'],
-    [{ kind: 'soil_driest', value: 2410, soilPct: null, at: '2026-11-16T09:00:00Z' }, 'Soil was driest at raw 2,410 · 18:00'],
+    [{ kind: 'temperature_max', value: 24.6, at: '2026-11-16T05:20:00Z' }, 'Temperature peaked at 24.6 °C, 14:20'],
+    [{ kind: 'light_max', value: 1560, at: '2026-11-16T04:05:00Z' }, 'Light peaked at 1,560 lux, 13:05'],
+    [{ kind: 'humidity_min', value: 41, at: '2026-11-16T06:30:00Z' }, 'Humidity dropped to 41 %, 15:30'],
+    [{ kind: 'soil_driest', value: 2410, soilPct: 31, at: '2026-11-16T09:00:00Z' }, 'Soil was driest at 31 %, 18:00'],
+    [{ kind: 'soil_driest', value: 2410, soilPct: null, at: '2026-11-16T09:00:00Z' }, 'Soil was driest at raw 2,410, 18:00'],
   ] as const)('%o', (e, text) => {
     expect(extremumEvent(e, TZ)?.text).toBe(text);
   });
@@ -86,7 +84,7 @@ describe('extremumEvent', () => {
 
   it('attributes a 23:50 Kolkata maximum to its local day', () => {
     const e = extremumEvent({ kind: 'temperature_max', value: 30, at: '2026-11-15T18:20:00Z' }, 'Asia/Kolkata');
-    expect(e?.text).toBe('Temperature peaked at 30.0 °C · 23:50');
+    expect(e?.text).toBe('Temperature peaked at 30.0 °C, 23:50');
     const day = localDayBounds('Asia/Kolkata', '2026-11-15');
     expect(e!.at!.getTime()).toBeLessThan(day.end.getTime());
     expect(e!.at!.getTime()).toBeGreaterThanOrEqual(day.start.getTime());
@@ -97,7 +95,7 @@ describe('calibrationEvent', () => {
   it('appears only on the day it happened', () => {
     expect(calibrationEvent('2026-11-16T01:00:00Z', day16)).toMatchObject({ text: 'Soil sensor calibrated' });
     expect(calibrationEvent('2026-11-16T01:00:00Z', day15)).toBeNull();
-    expect(calibrationEvent('2026-11-15T15:00:00Z', day15)).toBeNull(); // the end bound is exclusive
+    expect(calibrationEvent('2026-11-15T15:00:00Z', day15)).toBeNull();
     expect(calibrationEvent(null, day16)).toBeNull();
   });
 });

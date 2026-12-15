@@ -8,14 +8,12 @@ import { colors, typography } from '@/theme';
 import { closeCalibration, useCalibrationWizard, type CalibrationWizard } from './useCalibrationWizard';
 import { SENSOR_LABEL, ageLabel, calibrationSummary, stabilityLabel, type CaptureStep } from './wizard';
 
-/** Desktop "Calibrate soil sensor" dialog (Figma Modal/Calibrate soil sensor), over the page below it. */
 export function CalibrationScreen() {
   const w = useCalibrationWizard();
-  const subtitle = w.device ? `${SENSOR_LABEL} · ${calibrationSummary(w.device, w.timeZone)}` : SENSOR_LABEL;
+  const subtitle = w.device ? `${SENSOR_LABEL}, ${calibrationSummary(w.device, w.timeZone)}` : SENSOR_LABEL;
   const save = async () => {
     if ((await w.submit()) === 'saved') closeCalibration();
   };
-  // Leaving mid-save would let the save's own close pop whatever page is under the dialog.
   const dismiss = () => {
     if (!w.saving) closeCalibration();
   };
@@ -61,7 +59,7 @@ function Body({ w }: { w: CalibrationWizard }) {
       <EmptyState
         icon="droplet"
         title="No readings yet"
-        body="The ESP32 sends a reading every minute over Wi-Fi · MQTT. Calibration starts with the first one."
+        body="The ESP32 sends a reading every minute over Wi-Fi and MQTT. Calibration starts with the first one."
       />
     );
   }
@@ -111,16 +109,15 @@ function Body({ w }: { w: CalibrationWizard }) {
 }
 
 const STEPS: Record<CaptureStep, { title: string; subtitle: string; icon: 'sun' | 'droplet' }> = {
-  dry: { title: '1 · Dry reading', subtitle: 'Hold the probe in open air until the value settles', icon: 'sun' },
-  wet: { title: '2 · Wet reading', subtitle: 'Stand the probe in a glass of water, up to the line', icon: 'droplet' },
+  dry: { title: '1. Dry reading', subtitle: 'Hold the probe in open air until the value settles', icon: 'sun' },
+  wet: { title: '2. Wet reading', subtitle: 'Stand the probe in a glass of water, up to the line', icon: 'droplet' },
 };
 
-/** Step row in the Desktop/List row look; the instructions wrap instead of truncating on narrow windows. */
 function StepRow({ w, step }: { w: CalibrationWizard; step: CaptureStep }) {
   const s = STEPS[step];
   const captured = w.state[step];
   const current = w.step === step;
-  const status = captured != null ? `Captured · ${formatNumber(captured)}` : current ? null : 'After the dry reading';
+  const status = captured != null ? `Captured: ${formatNumber(captured)}` : current ? null : 'After the dry reading';
   return (
     <View testID={`step-${step}`} style={[styles.step, step === 'wet' && styles.stepDivider]}>
       <View style={styles.stepMain}>

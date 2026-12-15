@@ -7,16 +7,9 @@ const SPECS: { kind: ExtremumKind; column: ReadingColumn; direction: 'asc' | 'de
   { kind: 'temperature_max', column: 'temperature_c', direction: 'desc', daily: 'temperature_c_max' },
   { kind: 'light_max', column: 'lux', direction: 'desc', daily: 'lux_max' },
   { kind: 'humidity_min', column: 'humidity_pct', direction: 'asc', daily: 'humidity_pct_min' },
-  // Higher raw means drier.
   { kind: 'soil_driest', column: 'soil_raw', direction: 'desc', daily: 'soil_raw_max' },
 ];
 
-/**
- * Daily extrema for one local day. Completed days take the value from `readings_daily_v`
- * (exact local dates) and the time from a raw `limit 1` lookup; with `fromRaw` (today, or a day
- * that ended before the next rollup run) both come from raw, because the daily row lags.
- * Hourly rows are never used: UTC hours straddle local midnight in :30/:45 zones.
- */
 export async function fetchDayExtrema(
   source: DataSource,
   deviceId: string,

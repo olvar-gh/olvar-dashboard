@@ -95,7 +95,6 @@ describe('calibration changed elsewhere', () => {
 
 describe('local midnight', () => {
   it('re-reads the ended day over its full window, from raw, after midnight', async () => {
-    // 23:58 in Seoul.
     const late = new Date('2026-11-17T14:58:00Z');
     jest.useFakeTimers({ now: late });
     const day = localDate(TZ, late);
