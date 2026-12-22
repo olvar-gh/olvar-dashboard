@@ -8,8 +8,7 @@ const RETURNING_USER = '00000000-0000-4000-8000-0000000000a1';
 const SEEN_KEY = `olvar.onboarding.seen.${RETURNING_USER}`;
 const SKELETON_MIN_MS = 300;
 const FRAME_INTERVAL_MS = 1000 / 60;
-const SAMPLED_EDGES = 2;
-const SPAN_TOLERANCE_MS = Math.ceil(FRAME_INTERVAL_MS * SAMPLED_EDGES);
+const SPAN_TOLERANCE_MS = Math.ceil(FRAME_INTERVAL_MS);
 const AT_END_PX = 24;
 
 type Frame = { t: number; skeleton: boolean; content: number | null };
@@ -22,15 +21,22 @@ async function sampleFrames(page: Page, contentId = 'conversation-content') {
   await page.addInitScript((id) => {
     const frames: { t: number; skeleton: boolean; content: number | null }[] = [];
     (window as unknown as { __frames: typeof frames }).__frames = frames;
-    const sample = () => {
+    const skeletonShown = () => document.querySelector('[aria-label="Loading the conversation"]') != null;
+    const record = () => {
       const content = document.querySelector(`[data-testid="${id}"]`);
       frames.push({
         t: performance.now(),
-        skeleton: document.querySelector('[aria-label="Loading the conversation"]') != null,
+        skeleton: skeletonShown(),
         content: content ? Number(getComputedStyle(content).opacity) : null,
       });
+    };
+    const sample = () => {
+      record();
       if (frames.length < 2000) requestAnimationFrame(sample);
     };
+    new MutationObserver(() => {
+      if (skeletonShown() !== (frames.at(-1)?.skeleton ?? false)) record();
+    }).observe(document, { childList: true, subtree: true });
     requestAnimationFrame(sample);
   }, contentId);
 }
@@ -41,8 +47,10 @@ async function frames(page: Page): Promise<Frame[]> {
 }
 
 function skeletonSpan(all: Frame[]) {
-  const shown = all.filter((f) => f.skeleton);
-  return shown.length ? shown.at(-1)!.t - shown[0].t : 0;
+  const start = all.findIndex((f) => f.skeleton);
+  if (start < 0) return 0;
+  const end = all.findIndex((f, i) => i > start && !f.skeleton);
+  return (all[end] ?? all.at(-1)!).t - all[start].t;
 }
 
 function firstContent(all: Frame[]) {
