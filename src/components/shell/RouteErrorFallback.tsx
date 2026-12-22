@@ -11,7 +11,7 @@ export function RouteErrorFallback({ retry }: ErrorBoundaryProps) {
       <EmptyState
         icon="alert"
         title="Something went wrong"
-        body="This screen couldn’t be shown. Try again to reload it."
+        body="This screen couldn’t be shown."
         action={{ label: 'Try again', onPress: () => void retry() }}
       />
     </View>

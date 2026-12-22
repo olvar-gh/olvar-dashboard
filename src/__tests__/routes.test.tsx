@@ -104,6 +104,23 @@ describe('route skeleton', () => {
       expect(await screen.findByText('This page doesn’t exist.')).toBeTruthy();
       expect(screen.queryByTestId(testID)).toBeNull();
     });
+
+    it('shows the not-found screen instead of the sitemap', async () => {
+      await renderApp('/_sitemap');
+      expect(await screen.findByText('This page doesn’t exist.')).toBeTruthy();
+      expect(screen.queryByTestId('expo-router-sitemap')).toBeNull();
+    });
+  });
+
+  it('lists the dev pages in the sitemap during development', async () => {
+    Object.defineProperty(window, 'location', { value: { origin: 'http://localhost:8081' }, configurable: true });
+    try {
+      await renderApp('/_sitemap');
+      expect(await screen.findByTestId('expo-router-sitemap')).toBeTruthy();
+      expect(screen.getByText('(dev)/_layout.tsx')).toBeTruthy();
+    } finally {
+      Reflect.deleteProperty(window, 'location');
+    }
   });
 
   it('shows the not-found screen for unknown paths', async () => {
