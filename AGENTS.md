@@ -1,4 +1,4 @@
-This is an Expo/React Native mobile application. Prioritize mobile-first patterns, performance, and cross-platform compatibility.
+Olvar dashboard is one Expo app (Expo Router, React Native) built for iOS and for the web. The web build is a static export hosted on Cloudflare Pages; iOS builds run locally with Xcode. Keep every change working on both platforms.
 
 ## Expo has changed: do not trust your training data
 
@@ -10,18 +10,17 @@ Expo ships breaking changes every SDK release. APIs you remember are likely rena
 
 ## Commands
 
-Use `bunx` instead of `npx` if the project uses bun (`bun.lock` present).
+The project uses npm (`package-lock.json`). All scripts are in `package.json`.
 
-```bash
-npx expo install <package>  # ALWAYS use instead of npm/yarn/pnpm/bun add; resolves SDK-compatible versions
-npx expo start              # start the dev server
-npx expo lint               # lint
-npx tsc --noEmit            # typecheck
-npx expo-doctor             # diagnose dependency and config issues
-npx expo install --fix      # fix incompatible package versions
-```
+- `npm run lint`: ESLint with the Expo config and the local `no-comments` rule
+- `npm run typecheck`: `tsc --noEmit`
+- `npm test`: Jest unit and component tests
+- `npm run test:e2e`: Playwright against a production web export built with fixture data
+- `npm run web`, `npm run ios`: start the web dev server, or build and run the iOS development build
+- `npx expo install <package>`: add a package; always use it instead of `npm install <package>`, as it resolves SDK-compatible versions
+- `npx expo-doctor`: diagnose dependency and config issues
 
-Run lint and typecheck before declaring any task done.
+`npm run lint`, `npm run typecheck` and `npm test` must pass before a task is done; CI runs all three on every pull request, together with the punctuation check, the web export and the Playwright suite. Every check, including the ones that run only locally, is listed in `docs/DEVELOPMENT.md`.
 
 ## Navigation & Routing
 
@@ -39,4 +38,4 @@ This project does not use EAS (no `eas.json`, no EAS Build, Submit, Update or Wo
 - Expo Go only includes its bundled native modules. After adding a library with native code, the app needs a development build: `npx expo run:ios` locally.
 - Prefer recommended Expo modules over third-party libraries, and check your available skills before adding dependencies. Docs: https://docs.expo.dev/versions/latest/index.md
 - No em dashes (U+2014) and no middle dots (U+00B7) anywhere in this project: source, tests, snapshots, docs, UI strings, test names, commit messages and PR text. CI fails on either (`git grep -I`). A middle dot used as a separator becomes a comma and a space (for example 'Peace lily, living room'); never substitute a bullet, a pipe or a spaced hyphen. Use a comma, colon, parentheses, a full stop or a rewritten sentence, never an en dash or a double hyphen.
-- No comments in code. Intent lives in names, types, small functions and tests; a constraint that must hold is enforced by a type, a test, a lint rule or a CI check. The only exceptions are tool directives that cannot be expressed another way (for example `eslint-disable-next-line <rule>`, `@ts-expect-error`). A fact about something outside our control (an external API quirk, a platform bug) goes into a name, a test or the docs. No TODOs or change notes in code; those belong in the commit or PR description. Markdown docs and README files are prose and remain the place for explanations. The rule covers every tracked code and configuration file (shell, YAML, HTML, ignore and env example files too; an env example keeps one short label line per value). `npm run lint` enforces it for all JS and TS with the local ESLint rule `local/no-comments` (`eslint-rules/no-comments.js`), which allows only shebangs, `eslint-disable` and `eslint-enable` directives that name a rule, `@ts-expect-error`, triple-slash references and `@jest-environment`.
+- No comments in code or configuration. Intent lives in names, types, small functions and tests; a constraint that must hold is enforced by a type, a test, a lint rule or a CI check. Allowed are tool directives, shebangs, one short label line per value in example env files, generator headers, and a short comment about something that cannot be changed (an external API quirk, a platform bug, third-party behaviour). No TODOs or change notes in code; those belong in the commit or PR description. Markdown docs and README files are prose and remain the place for explanations. `npm run lint` enforces the rule for every tracked JS and TS file with the local ESLint rule `local/no-comments` (`eslint-rules/no-comments.js`), which is stricter: it allows only shebangs, `eslint-disable` and `eslint-enable` directives that name a rule, `@ts-expect-error`, triple-slash references and `@jest-environment`. In JS and TS a fact about something outside our control therefore goes into a name, a test or the docs, and no file there carries a generator header. Other files (shell, YAML, HTML, ignore and env example files) are not checked by CI and follow the rule by review.
