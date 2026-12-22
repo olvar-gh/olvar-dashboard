@@ -7,7 +7,9 @@ onlyOn([PHONE, 'mbp-1512', 'fhd-1920']);
 const RETURNING_USER = '00000000-0000-4000-8000-0000000000a1';
 const SEEN_KEY = `olvar.onboarding.seen.${RETURNING_USER}`;
 const SKELETON_MIN_MS = 300;
-const FRAME_SLACK_MS = 20;
+const FRAME_INTERVAL_MS = 1000 / 60;
+const SAMPLED_EDGES = 2;
+const SPAN_TOLERANCE_MS = Math.ceil(FRAME_INTERVAL_MS * SAMPLED_EDGES);
 const AT_END_PX = 24;
 
 type Frame = { t: number; skeleton: boolean; content: number | null };
@@ -90,7 +92,7 @@ test.describe('while the history loads', () => {
     await page.goto(agentPath('default', { historyDelay: '550' }));
     await expect(page.getByTestId('conversation-messages')).toBeVisible();
     const all = await frames(page);
-    expect(skeletonSpan(all)).toBeGreaterThanOrEqual(SKELETON_MIN_MS - FRAME_SLACK_MS);
+    expect(skeletonSpan(all)).toBeGreaterThanOrEqual(SKELETON_MIN_MS - SPAN_TOLERANCE_MS);
     expect(firstContent(all)).toBeLessThan(0.9);
     expect(all.at(-1)!.content).toBe(1);
   });
@@ -101,7 +103,7 @@ test.describe('while the history loads', () => {
     await page.goto(agentPath('default', { historyDelay: '550' }));
     await expect(page.getByTestId('conversation-messages')).toBeVisible();
     const all = await frames(page);
-    expect(skeletonSpan(all)).toBeGreaterThanOrEqual(SKELETON_MIN_MS - FRAME_SLACK_MS);
+    expect(skeletonSpan(all)).toBeGreaterThanOrEqual(SKELETON_MIN_MS - SPAN_TOLERANCE_MS);
     expect(firstContent(all)).toBe(1);
   });
 
@@ -243,7 +245,7 @@ test.describe('first visit', () => {
       await page.goto(agentPath(scenario, { historyDelay: '550' }));
       await expect(page.getByTestId(scenario === 'empty' ? 'onboarding-screen' : 'conversation-messages')).toBeVisible();
       const all = await frames(page);
-      expect(skeletonSpan(all)).toBeGreaterThanOrEqual(SKELETON_MIN_MS - FRAME_SLACK_MS);
+      expect(skeletonSpan(all)).toBeGreaterThanOrEqual(SKELETON_MIN_MS - SPAN_TOLERANCE_MS);
       expect(firstContent(all)).toBeLessThan(0.9);
       expect(all.at(-1)!.content).toBe(1);
       expect(await seenFlag(page)).toBe(scenario === 'empty' ? null : '1');
@@ -256,7 +258,7 @@ test.describe('first visit', () => {
     await page.goto('/?historyDelay=550');
     await expect(page.getByTestId('conversation-messages')).toBeVisible();
     const all = await frames(page);
-    expect(skeletonSpan(all)).toBeGreaterThanOrEqual(SKELETON_MIN_MS - FRAME_SLACK_MS);
+    expect(skeletonSpan(all)).toBeGreaterThanOrEqual(SKELETON_MIN_MS - SPAN_TOLERANCE_MS);
     expect(firstContent(all)).toBe(1);
   });
 
