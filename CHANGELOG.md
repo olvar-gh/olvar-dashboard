@@ -56,6 +56,9 @@ Agent space: the plant becomes an agent you talk to. Needs olvar-gateway v0.2.0 
 
 - After a slow web profile save, keyboard focus lands on the profile heading on success. On failure, the panel
   scrolls Save into view and returns focus to it.
+- Production builds show the not-found page for the development screens (`/gallery`, `/agent-gallery`,
+  `/scenarios`), a screen that fails to render shows 'Something went wrong' with Try again instead of a blank page,
+  and `public/index.html` no longer has the invalid `httpEquiv` meta tag.
 
 ### Removed
 

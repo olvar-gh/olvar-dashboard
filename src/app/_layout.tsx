@@ -5,6 +5,8 @@ import { useEffect } from 'react';
 import { AppProviders, RootNavigator } from '@/components/shell';
 import { useAppFonts } from '@/theme';
 
+export { RouteErrorFallback as ErrorBoundary } from '@/components/shell';
+
 void SplashScreen.preventAutoHideAsync();
 
 export default function RootLayout() {

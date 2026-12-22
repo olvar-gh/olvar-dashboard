@@ -23,6 +23,12 @@ const panelRoutes: [url: string, testID: string][] = [
   ['/profile', 'profile-panel'],
 ];
 
+const devRoutes: [url: string, testID: string][] = [
+  ['/gallery', 'gallery'],
+  ['/agent-gallery', 'agent-gallery-scroll'],
+  ['/scenarios', 'scenarios'],
+];
+
 type JsonNode = { type: string; props: Record<string, unknown>; children: (JsonNode | string)[] | null };
 
 function hasHeaderTitle(node: unknown, title: string): boolean {
@@ -80,13 +86,24 @@ describe('route skeleton', () => {
     expect(await screen.findByTestId('sign-in')).toBeTruthy();
   });
 
-  it.each([
-    ['/gallery', 'gallery'],
-    ['/agent-gallery', 'agent-gallery-scroll'],
-    ['/scenarios', 'scenarios'],
-  ])('resolves the dev page %s', async (url, testID) => {
+  it.each(devRoutes)('resolves the dev page %s', async (url, testID) => {
     await renderApp(url);
     expect(await screen.findByTestId(testID)).toBeTruthy();
+  });
+
+  describe('in a production build', () => {
+    const developmentBuild = __DEV__;
+    const setDev = (value: boolean) => {
+      Object.assign(globalThis, { __DEV__: value });
+    };
+    beforeEach(() => setDev(false));
+    afterEach(() => setDev(developmentBuild));
+
+    it.each(devRoutes)('shows the not-found screen for the dev page %s', async (url, testID) => {
+      await renderApp(url);
+      expect(await screen.findByText('This page doesn’t exist.')).toBeTruthy();
+      expect(screen.queryByTestId(testID)).toBeNull();
+    });
   });
 
   it('shows the not-found screen for unknown paths', async () => {
