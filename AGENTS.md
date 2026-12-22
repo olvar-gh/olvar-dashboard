@@ -20,7 +20,7 @@ The project uses npm (`package-lock.json`). All scripts are in `package.json`.
 - `npx expo install <package>`: add a package; always use it instead of `npm install <package>`, as it resolves SDK-compatible versions
 - `npx expo-doctor`: diagnose dependency and config issues
 
-`npm run lint`, `npm run typecheck` and `npm test` must pass before a task is done; CI runs all three on every pull request, together with the punctuation check, the web export and the Playwright suite. Every check, including the ones that run only locally, is listed in `docs/DEVELOPMENT.md`.
+`npm run lint`, `npm run typecheck` and `npm test` must pass before a task is done. CI runs all three on every pull request, together with the punctuation check, the generated types check, the web export checks and the Playwright suite; the Development section of `README.md` lists every check CI runs. The checks that run only locally are listed in the Checks section of `docs/DEVELOPMENT.md`.
 
 ## Navigation & Routing
 
