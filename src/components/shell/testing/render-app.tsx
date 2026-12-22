@@ -1,7 +1,7 @@
 import { QueryClient } from '@tanstack/react-query';
 import { render } from '@testing-library/react-native';
 import { renderRouter, type RenderRouterResult } from 'expo-router/testing-library';
-import type { ReactElement, ReactNode } from 'react';
+import type { ComponentType, ReactElement, ReactNode } from 'react';
 
 import { DataProvider } from '@/data';
 import type { FixtureScenario } from '@/data/fixtures/generate';
@@ -22,6 +22,7 @@ export type RenderAppOptions = {
   plantFailures?: number;
   now?: Date;
   prepare?: (source: FixtureSource) => void;
+  overrides?: Record<string, ComponentType>;
 };
 
 export type RenderAppResult = RenderRouterResult & { source: FixtureSource; queryClient: QueryClient };
@@ -59,7 +60,9 @@ function fixtureData(options: RenderAppOptions) {
 
 export async function renderApp(url: string, options: RenderAppOptions = {}): Promise<RenderAppResult> {
   const { source, queryClient, wrapper } = fixtureData(options);
-  const rendered = await renderRouter('./src/app', { initialUrl: url, wrapper });
+  const appDir = './src/app';
+  const app = options.overrides ? { appDir, overrides: options.overrides } : appDir;
+  const rendered = await renderRouter(app, { initialUrl: url, wrapper });
   return Object.assign(rendered, { source, queryClient });
 }
 

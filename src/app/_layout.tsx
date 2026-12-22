@@ -2,8 +2,12 @@ import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
 import { useEffect } from 'react';
 
-import { AppProviders, RootNavigator } from '@/components/shell';
+import { AppProviders, RootNavigator, RouteErrorFallback } from '@/components/shell';
 import { useAppFonts } from '@/theme';
+
+export { RouteErrorFallback as ErrorBoundary } from '@/components/shell';
+
+export const unstable_settings = { screenErrorBoundary: RouteErrorFallback };
 
 void SplashScreen.preventAutoHideAsync();
 

@@ -4,6 +4,7 @@ export { NavLink, type NavLinkProps } from './NavLink';
 export { PageScroll, type PageScrollProps } from './PageScroll';
 export { PushedStack, type PushedStackProps } from './PushedStack';
 export { RootNavigator } from './RootNavigator';
+export { RouteErrorFallback } from './RouteErrorFallback';
 export {
   agentScenarios,
   initialScenario,

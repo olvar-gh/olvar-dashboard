@@ -11,7 +11,6 @@ export const hrefs = {
   notifications: '/settings/notifications',
   calibrate: '/calibrate',
   profile: '/profile',
-  scenarios: '/scenarios',
 } as const satisfies Record<string, Href>;
 
 const UNSAFE_CHARS = /[\\\u0000-\u001f\u007f]/;
