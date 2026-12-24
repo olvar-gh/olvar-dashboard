@@ -26,7 +26,7 @@ jobs:
       - name: No em dashes or middle dots
         run: |
           if git grep -I -n -e $'\u2014' -e $'\u00b7' -- .; then
-            echo "Replace the em dashes and middle dots above (project rule, AGENTS.md)" >&2
+            echo "Replace the em dashes and middle dots above (project rule)" >&2
             exit 1
           else
             test "$?" -eq 1

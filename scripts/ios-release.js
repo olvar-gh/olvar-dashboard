@@ -127,7 +127,7 @@ function pickIphone(iphones, wanted) {
   if (connected.length === 1) return connected[0];
   if (connected.length === 0) {
     throw new Error(
-      'No iPhone is connected: connect it by USB, unlock it, tap Trust and turn on Developer Mode (docs/DEPLOY.md)',
+      'No iPhone is connected: connect it by USB, unlock it, tap Trust and turn on Developer Mode',
     );
   }
   throw new Error(`Several iPhones are connected; pick one with --device <udid>:${list(connected)}`);

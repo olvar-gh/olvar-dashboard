@@ -59,8 +59,7 @@ flowchart LR
 | **olvar-dashboard** (this repository) | The app you use: the conversation, widgets, care logging, profile, notifications and settings |
 
 The app never holds a secret. It reads with the owner's session and the publishable key and calls the gateway's
-`chat` and `care-log` Edge Functions; the contract is
-[`contracts/agent.v1.md`](https://github.com/olvar-gh/olvar-gateway/blob/main/contracts/agent.v1.md).
+`chat` and `care-log` Edge Functions.
 
 ## Quick start
 
@@ -96,8 +95,7 @@ set `EXPO_PUBLIC_DATA_SOURCE=supabase` with the project URL and publishable key 
 sign in with the owner account the gateway created.
 
 **iOS.** `npm run ios` builds a development build and runs it in the iOS Simulator; it needs Xcode 27 or later and
-CocoaPods. Release builds for a real iPhone and TestFlight are built locally with Xcode, as
-[`docs/DEPLOY.md`](docs/DEPLOY.md#ios-local-release-build-on-the-mac-mini) describes.
+CocoaPods. Release builds for a real iPhone and TestFlight are built locally with Xcode.
 
 > [!WARNING]
 > Every `EXPO_PUBLIC_` value is bundled into the web and iOS app. Use only the publishable key
@@ -115,7 +113,7 @@ Set these in `.env.local` (git-ignored). Changes take effect on the next start o
 | `EXPO_PUBLIC_VAPID_PUBLIC_KEY` | Optional, web only: the gateway's Web Push public key; empty means in-app banners only |
 
 With `fixtures` the Supabase values are not needed. Release builds read `.env.production.local`
-(see [`.env.production.local.example`](.env.production.local.example) and [`docs/DEPLOY.md`](docs/DEPLOY.md)).
+(see [`.env.production.local.example`](.env.production.local.example)).
 
 ## Development
 
@@ -137,21 +135,7 @@ npx playwright install --with-deps chromium
 npm run test:e2e -- --grep-invert "matches its baseline"
 ```
 
-The first line must print nothing. Scenarios, the gateway types pin, the visual and live suites and the checks
-that run only locally are in [`docs/DEVELOPMENT.md`](docs/DEVELOPMENT.md).
-
-## Documentation
-
-| Document | What it covers |
-| --- | --- |
-| [`docs/DEVELOPMENT.md`](docs/DEVELOPMENT.md) | Local setup, scenarios, real data, generated types, every check, releases |
-| [`docs/PLAN.md`](docs/PLAN.md) | Product, routes, architecture, platform rules, motion and decisions |
-| [`docs/DEPLOY.md`](docs/DEPLOY.md) | Cloudflare Pages, local iOS builds and TestFlight, push notifications, app icon |
-| [`e2e/README.md`](e2e/README.md) | Playwright journeys, visual baselines and live checks |
-| [`src/features/shell/README.md`](src/features/shell/README.md) | The shell around the conversation and what each feature exports |
-| [`src/features/notifications/README.md`](src/features/notifications/README.md) | Permission, push registration, categories and in-app banners |
-| [`CHANGELOG.md`](CHANGELOG.md) | Release notes |
-| [`AGENTS.md`](AGENTS.md) | Repository rules |
+The first line must print nothing.
 
 ## Project status and contributing
 
@@ -160,7 +144,7 @@ to build your own is public in the three repositories: flash the firmware, run t
 build one, open an issue when something does not work for you, and send pull requests.
 
 Repository rules: no comments in code (enforced by lint) and no em dashes or middle dots anywhere (enforced by CI).
-Run the checks above before you open a pull request; the full rules are in [`AGENTS.md`](AGENTS.md).
+Run the checks above before you open a pull request.
 
 ## License
 

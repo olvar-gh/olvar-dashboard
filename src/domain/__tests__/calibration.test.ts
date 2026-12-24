@@ -24,7 +24,7 @@ describe('isCalibrated', () => {
   });
 });
 
-describe('soilCardState (§5.5 matrix)', () => {
+describe('soilCardState matrix', () => {
   it.each([
     [false, 2410, 'raw', false, true],
     [false, null, 'none', true, true],
