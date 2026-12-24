@@ -12,7 +12,7 @@ function isDirective(comment) {
 module.exports = {
   meta: {
     type: 'suggestion',
-    docs: { description: 'Code carries no comments; only tool directives are allowed (AGENTS.md, Rules).' },
+    docs: { description: 'Code carries no comments; only tool directives are allowed.' },
     schema: [],
     messages: {
       comment:

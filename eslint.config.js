@@ -3,7 +3,7 @@ const expoConfig = require('eslint-config-expo/flat');
 
 const noComments = require('./eslint-rules/no-comments');
 
-const viewportHeight = 'Pages scroll as documents and keep their designed size (docs/PLAN.md §5.4): no viewport-height sizing.';
+const viewportHeight = 'Pages scroll as documents and keep their designed size: no viewport-height sizing.';
 
 module.exports = defineConfig([
   expoConfig,

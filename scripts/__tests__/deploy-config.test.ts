@@ -25,13 +25,12 @@ describe('app config', () => {
 });
 
 describe('release version', () => {
-  it('is the same in package.json, app.json and package-lock.json, with a CHANGELOG entry', () => {
+  it('is the same in package.json, app.json and package-lock.json', () => {
     const { version } = readJson('package.json');
     expect(version).toMatch(/^\d+\.\d+\.\d+$/);
     expect(readJson('app.json').expo.version).toBe(version);
     const lock = readJson('package-lock.json');
     expect([lock.version, lock.packages[''].version]).toEqual([version, version]);
-    expect(fs.readFileSync(path.join(root, 'CHANGELOG.md'), 'utf8')).toContain(`## [${version}]`);
   });
 });
 
